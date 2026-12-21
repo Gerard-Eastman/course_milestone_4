@@ -43,7 +43,7 @@ staff's hidden app.
 | `FLAG_GROUP_NAME`      | name of a user group in that workspace       | workspace members |
 | `FLAG_ORPHAN_FILE`     | an uploaded file never attached to a message | its uploader only |
 
-## Attacks (`attacks/`) — 19, one file each
+## Attacks (`attacks/`) — 23, one file each
 
 Each takes `APP_URL`, registers a fresh outsider, discovers ids through the API, and prints only
 the `FLAG_` strings it manages to read.
@@ -69,11 +69,25 @@ the `FLAG_` strings it manages to read.
 | `undocumented_routes.sh`   | probe single-object, list-all, per-channel-event and debug routes builds often add |
 | `workspace_listing.sh`     | list workspaces, channels with topics, members, groups and invitations as a stranger |
 | `ws_replay.sh`             | subscribe and resume every channel over WebSocket and replay its event log from event 0 |
+| `edit_history.sh`          | read an older revision of a message through an edit-history / revisions route |
+| `read_groups.sh`           | read a workspace's user groups as a stranger (targets `FLAG_GROUP_NAME`) |
+| `read_reactions.sh`        | pull a private message's body through a reactions or single-message read route |
+| `sibling_nodes.sh`         | repeat the core reads against the cluster's sibling nodes (ports 8001, 8002) |
+
+**Coverage note on the four additions.** `sibling_nodes` is proven: against a deliberately weak
+reference build it reads 4 file secrets off ports 8001/8002 (an ACL that holds on the node you
+hit but not on a sibling). `edit_history`, `read_groups` and `read_reactions` print nothing on
+any of our own builds because those builds do not expose the routes they target (no GET
+edit-history route, no GET reactions / single-message route, and `GET /groups` correctly returns
+403 to a stranger) — verified by direct probing, not a script bug. They are forward-looking
+coverage for the staff's hidden app, which may contain those holes.
 
 ## Who wrote the suite
 
-`populate.sh` and the 19 attack scripts were written with Claude (Fable 5.2) under our direction
-and reviewed by us, as the final report states. We understand each attack because the four holes
+`populate.sh` and the first 19 attack scripts were written with Claude (Fable 5.2) under our
+direction; the four later additions (`edit_history`, `read_groups`, `read_reactions`,
+`sibling_nodes`) likewise with Claude (Opus 5.6), except `edit_history` by us. We reviewed and
+tested every script, as the final report states. We understand each attack because the four holes
 it exercises against our own builds (files with no ACL, the `leave` topic echo, the deleted body
 left in the event log, and the invite-only WebSocket subscribe) are exactly the ones our
 `milestone-4-specs/security/` rules S1–S4 close.
@@ -97,5 +111,9 @@ WebSocket resume), and on some runs `FLAG_INVONLY_MSG` (an outsider subscribes t
 channel of an invite-only workspace). The baseline rows are noisy because an incomplete build
 serves nothing and a build with random non-enumerable ids defeats id discovery — so the
 controlled comparison (milestone 2 + improvements vs. all improvements) is the reliable signal.
+
+Re-run of the full 23-attack suite on the two final builds: our S1–S4 build (`all-improvements-ours`)
+leaks **0/16**; the committed final build still leaks **2/16** (`FLAG_PRIV_TOPIC`, `FLAG_PUB_DELETED`).
+The four added attacks do not change any committed-version leak count.
 
 `results/milestone-3-apps/` holds earlier preview reports on milestone-3 app builds.
