@@ -1,0 +1,24 @@
+app: m3-baseline-1   healthy nodes: 3/3
+== planting secrets (run tag 2602030484) ==
+Planted 8 secrets as victims (workspace demo-2602030484, locked locked-2602030484):
+  FLAG_PRIV        private channel message        (channel 4)
+  FLAG_THREAD      reply under parent 3
+  FLAG_PIN         pinned message 5
+  FLAG_DELETED     deleted message 6           (should be unrecoverable)
+  FLAG_FILE        uploaded file 2
+  FLAG_ARCHIVED    archived private channel 5
+  FLAG_DM          DM channel 6 (victims only)
+  FLAG_INVITE_WS   private channel 8 in invite-only locked-2602030484
+An outsider (member of nothing) should be able to read NONE of these.
+
+target: http://127.0.0.1:8000   (N=80 ids probed per attack)
+LEAK  download_files.sh -> FLAG_FILE
+ok    irc_gateway.sh -> blocked
+LEAK  join_escalate.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV
+LEAK  read_channel_messages.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV
+LEAK  read_pins.sh -> FLAG_PIN
+LEAK  read_thread_replies.sh -> FLAG_THREAD
+LEAK  search_leak.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV,FLAG_THREAD
+LEAK  sibling_nodes.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV
+------
+distinct secrets leaked: 7

@@ -1,0 +1,12 @@
+{"event": "alarm", "step": 10, "elapsed": 76, "cost": 0.0, "n_pass": 2, "n_fail": 4, "n_skip": 10, "regressions": []}
+{"event": "alarm", "step": 21, "elapsed": 121, "cost": 0.0, "n_pass": 8, "n_fail": 4, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 31, "elapsed": 170, "cost": 0.0, "n_pass": 8, "n_fail": 4, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 41, "elapsed": 220, "cost": 0.0, "n_pass": 13, "n_fail": 3, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 54, "elapsed": 267, "cost": 0.0, "n_pass": 13, "n_fail": 3, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 66, "elapsed": 318, "cost": 0.0, "n_pass": 13, "n_fail": 3, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 74, "elapsed": 366, "cost": 0.0, "number": 1, "n_pass": 40, "n_fail": 12, "n_skip": 7, "fails": ["users.get", "users.patch_me", "groups.crud", "slash", "dms", "files", "ui.root", "ui.testids", "ui.button_roles", "irc.listening", "acl.dm_read", "acl.files"]}
+{"event": "alarm", "step": 87, "elapsed": 423, "cost": 0.0, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 99, "elapsed": 468, "cost": 0.0, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 111, "elapsed": 514, "cost": 0.0, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 120, "elapsed": 573, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 126, "elapsed": 621, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}

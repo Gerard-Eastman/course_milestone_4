@@ -1,0 +1,94 @@
+% =====================================================================
+% Text for the improvement sections of final_report.tex (milestone 4 changes, written Dec 20).
+% Paste the parts you want into final_report.tex; it uses the same \td{who}{what} and \code{} macros.
+% Every number here is from milestone 3 runs or from a replay of them; the milestone 4 run results are \td.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Goes into Section 2 (after Improvement 3)
+\subsection{Improvement 4 (new in milestone 4): context compaction}
+\textbf{Problem.} mini-swe-agent sends the whole conversation at every step, so every command output is
+paid for again at every later step. In our milestone 3 runs over 95\% of the cost was input tokens. The runs
+with a milestone 2 spec cost \$2.31 to \$3.02 of the \$3 budget, and one of them hit the limit before it
+ever submitted. About one fifth of all re-sent text was old copies of our own \code{<memory>} block.\\
+\textbf{Technique.} Observation masking: keep the agent's reasoning and commands, shorten old command
+output. Lindenbauer et al.\ (``The Complexity Trap'', 2025) found that this simple rule halves the cost
+of coding agents and solves as many tasks as LLM summarization; SWE-agent uses the same idea and moves
+the cut-off only every few steps so the provider's prompt cache keeps working. It is the
+``high-fidelity recent turns, condensed older ones'' design of MemGPT and ``Context as a Tool'' from the
+syllabus, with our ledger as the condensed tier. How much of an old output is kept follows PACE (Wei et
+al., ACL 2026, on the syllabus), which sets the granularity of each piece of history by its predicted
+relevance to the next action; we do it without a model, from what the harness reports as failing. No
+second model and no summary calls are used.\\
+\textbf{Implementation.} \code{minisweagent/compress/}, switched by \code{compress\_context}. Three rules:
+(1) \code{<memory>}, \code{<checkpoint>} and the status line are sent only in their newest copy;
+(2) outputs older than the last 10 observations keep their first 300 and last 150 characters and a note,
+plus up to four lines from the removed part that report an error or mention what the newest harness
+report says is failing or a file the agent just touched; the cut-off moves in batches of 8 steps and a
+shortened output never changes again; (3) the newest refused submit and the newest harness check report
+are always sent in full. The saved trajectory keeps every message.
+Replaying the 18 full-setup runs of milestone 3 through it (\code{scoring/replay\_compaction.py}) cuts
+the text sent by 26\% to 43\% (median 33\%): \$24.33 becomes an estimated \$15.81, and the five runs above
+\$2 drop to \$1.42--\$1.76. \td{G}{measured cost per step in the milestone 4 runs, with and without
+compaction (setting \code{no-compress}).}
+
+% ---------------------------------------------------------------------
+% Replaces the three feedback items of Section 3
+\subsection*{What the milestone 3 runs showed (our own audit)}
+Before changing anything we checked in the 32 milestone 3 trajectories whether the harness really
+controls the agent:
+\begin{itemize}[nosep]
+  \item \textbf{The gate works.} After 67 of 80 refusals (84\%) the next check passed more probes
+  (median $+3$); the agent never resubmitted unchanged code.
+  \item \textbf{Runs ended on a drop.} In 11 of 80 cases the next check passed fewer probes, 9 of them
+  by two or more, and 7 runs ended with their last check two or more probes below their best one, each with more than half of the budget unspent.
+  \item \textbf{The memory cost money and steered nothing.} The \code{<memory>} block was 19--20\% of
+  all text sent in the three runs we measured, \code{mem} was used 0--1 times per run, and where it was never used the block said
+  ``0/76 requirements done'' from start to end.
+  \item \textbf{A run could end untested.} One run spent the whole \$3 without submitting, so no harness
+  check ever ran on it, although an audit had shown 3 failing probes.
+\end{itemize}
+
+\subsection*{Feedback 1 --- the memory did not help (Improvement 1)}
+\textbf{What we did.} (a) \emph{The harness keeps the ledger} (\code{memory\_auto}): after every harness
+check, sections whose probes passed are done and sections with a failing probe are open again, whatever
+the agent marked; the block names the failing sections and the next five requirements to build.
+(b) \emph{The ledger no longer waits for a submit}: it is updated by the live checks below, from minute 6
+on. (c) \emph{Failing probes name requirements, not only sections}: a probe's message quotes the route it
+called, and the requirements with that route are listed first under ``Build next'' with the probe's id.
+(d) \emph{The harness writes working memory itself}: the block shows the command that last brought all
+three nodes up with new processes, so it survives compaction. (e) \emph{One entry is enforced}: after a
+rollback, commands that change files are not run until the agent has written the cause with \code{mem note}
+(at most twice, then they run, so the agent cannot get stuck). (f) With compaction the block is sent once
+instead of at every later step, so it can show the to-do list every third step.
+\td{G}{effect in the M4 runs: requirements confirmed over time; pilots of (a) alone: 38 probes/\$0.51 and
+49 probes/\$2.07 vs.\ 41/\$0.90.}
+
+\subsection*{Feedback 2 --- runs stopped early, or were never tested (Improvement 2)}
+\textbf{What we did.} (a) \emph{No fixed cap} (\code{gate\_persist}): the gate refuses while checks still
+reach a new best; three checks in a row without one end it; the 6-minute and \$0.45 floors stay.
+(b) \emph{The harness tests on its own schedule} (\code{check\_every\_minutes: 6}): every six minutes it runs
+the non-destructive probes on the running cluster and lists what fails, so an agent that never submits
+is still tested. (c) \emph{The harness owns the end of the run}: when the cost limit ends the run, or the
+timeout is 5.5 minutes away, it runs a last check itself and the checkpoints ship the best checked code;
+before, only an accepted submit did that. (d) Ten access-control probes (\code{security\_checks}).
+\td{G}{effect: refusals per run, probes at first vs.\ last check, how each run ended.}
+
+\subsection*{Feedback 3 --- a drop ended the run (Improvement 3)}
+\textbf{What we did.} \emph{Roll back, explain, retry} (\code{rollback\_retry}). When a refused check passes
+two or more probes fewer than the best earlier check, the harness restores the best checked code at
+once, restarts the cluster with it, and replaces the usual failure list by a post-mortem: the probes
+that passed before and not in the attempt, the files the attempt changed, and an order to write the
+cause down (\code{mem note "cause: ..."}) and solve it in a different way. Until the note exists, commands
+that change files are held (at most twice). The note stays in the memory
+block, so the next attempt starts from the reason the last one failed; this is the verbal-reflection
+loop of Reflexion (Shinn et al., 2023) with a harness-chosen restart point instead of a new episode.
+The attempt stays available as a checkpoint; at most three rollbacks per run.
+\td{G}{effect: rollbacks per run, and whether the check after a rollback beat the best one.}
+
+\paragraph{How we checked the changes before spending credits.} Unit tests (286 pass), and an end-to-end run
+in which only the model is replaced by a fixed script: the real wrappers, gate and probes drive a real
+agent-built app from milestone 3. In it the live check fired by itself, a change that broke the boot was
+rolled back with the post-mortem and the cluster came back healthy, an edit attempted before the cause
+was noted was not run, the cause note appeared in the memory block, a run that hit the cost limit got its last check, and a run left broken five minutes before the
+timeout was ended by the harness with the best checked code in \code{/app}.

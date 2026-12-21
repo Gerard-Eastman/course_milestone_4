@@ -1,0 +1,916 @@
+{
+ "next": 85,
+ "checkpoints": [
+  {
+   "n": 40,
+   "step": 77,
+   "time": 1797882205,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "bd5f79c3cfcf74a7",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 41,
+   "step": 79,
+   "time": 1797882235,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "32de760063bbd31c",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 42,
+   "step": 81,
+   "time": 1797882252,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "1e2737553714635d",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 43,
+   "step": 82,
+   "time": 1797882267,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "c816f696bbf05b08",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 44,
+   "step": 84,
+   "time": 1797882284,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "9a03e29160a20cb1",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 45,
+   "step": 85,
+   "time": 1797882299,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "7531e3ebb95f9878",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 46,
+   "step": 86,
+   "time": 1797882312,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "a9e0aa2a72636ee8",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 47,
+   "step": 88,
+   "time": 1797882329,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "a72ac01a9b260b23",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 48,
+   "step": 92,
+   "time": 1797882359,
+   "kind": "gate",
+   "label": "",
+   "gate": 2,
+   "gate_pass": 58,
+   "fingerprint": "e12349d6afa23d09",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 49,
+   "step": 94,
+   "time": 1797882383,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "d9666673e13e7a87",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 50,
+   "step": 99,
+   "time": 1797882409,
+   "kind": "gate",
+   "label": "",
+   "gate": 3,
+   "gate_pass": 58,
+   "fingerprint": "cb654c02fec1c8bf",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 51,
+   "step": 101,
+   "time": 1797882432,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "5c5f8ed236fb6894",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 52,
+   "step": 104,
+   "time": 1797882458,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "06abadbd3cb20235",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 53,
+   "step": 105,
+   "time": 1797882472,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "7d770bea246cbb76",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 54,
+   "step": 110,
+   "time": 1797882495,
+   "kind": "gate",
+   "label": "",
+   "gate": 4,
+   "gate_pass": 59,
+   "fingerprint": "cb0dc628410886cb",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 55,
+   "step": 114,
+   "time": 1797882605,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "05a7d39d3abc14c6",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 56,
+   "step": 117,
+   "time": 1797882647,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "4f1129db44a6c2ba",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 57,
+   "step": 118,
+   "time": 1797882653,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "04b063b4ab70d50e",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 58,
+   "step": 119,
+   "time": 1797882667,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "51840644b71119dc",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 59,
+   "step": 121,
+   "time": 1797882677,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "b429853eaedd81fe",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 60,
+   "step": 122,
+   "time": 1797882690,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "b42a68c82c12b91e",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 61,
+   "step": 123,
+   "time": 1797882708,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "404aac6c1cdc59b2",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 62,
+   "step": 124,
+   "time": 1797882728,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "5304c151751f6512",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 63,
+   "step": 126,
+   "time": 1797882746,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "fa809c26864461eb",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 64,
+   "step": 128,
+   "time": 1797882782,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "6806ad4557a460fd",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 65,
+   "step": 130,
+   "time": 1797882791,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "a302df361124d585",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 66,
+   "step": 132,
+   "time": 1797882801,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "b645d9e06efbad13",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 67,
+   "step": 133,
+   "time": 1797882811,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "572db6a3a278a1f6",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 68,
+   "step": 134,
+   "time": 1797882821,
+   "kind": "gate",
+   "label": "",
+   "gate": 5,
+   "gate_pass": 59,
+   "fingerprint": "f5f89a6a41b12a10",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 69,
+   "step": 137,
+   "time": 1797882896,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "c0a6d7db20531c47",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 70,
+   "step": 139,
+   "time": 1797882917,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "cd274f849cd40807",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 71,
+   "step": 141,
+   "time": 1797882936,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "22c911d483ec52b6",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 72,
+   "step": 144,
+   "time": 1797882971,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "c87e154c538a60a0",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 73,
+   "step": 150,
+   "time": 1797883021,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "f0bb684a065b1e91",
+   "files": [
+    "core.py",
+    "irc.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 74,
+   "step": 151,
+   "time": 1797883031,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "d29546c4f56d7590",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 75,
+   "step": 152,
+   "time": 1797883041,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "40aa9bfa9f506528",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 76,
+   "step": 155,
+   "time": 1797883085,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "bb2aad1803836b74",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 77,
+   "step": 156,
+   "time": 1797883106,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "6439f2eaf0b3f508",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 78,
+   "step": 158,
+   "time": 1797883133,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "f71d2de239284f61",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 79,
+   "step": 159,
+   "time": 1797883150,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "a929c2e17b806385",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 80,
+   "step": 160,
+   "time": 1797883160,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "f950aa1510fc59b1",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 81,
+   "step": 163,
+   "time": 1797883172,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "797ca20f62464845",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 82,
+   "step": 165,
+   "time": 1797883190,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "c6632966d70bbd69",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 83,
+   "step": 166,
+   "time": 1797883202,
+   "kind": "auto",
+   "label": "",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "87fbba2c8f2d233b",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  },
+  {
+   "n": 84,
+   "step": 166,
+   "time": 1797883220,
+   "kind": "backup",
+   "label": "before restoring 68",
+   "gate": null,
+   "gate_pass": null,
+   "fingerprint": "87fbba2c8f2d233b",
+   "files": [
+    "core.py",
+    "irc.py",
+    "redis_subscriber.py",
+    "requirements.txt",
+    "schema.sql",
+    "server.py",
+    "start.sh",
+    "static/index.html",
+    "supervisor.py"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+    "id": "12eed4d5-7794-437d-aecb-7cd8c9f4d406",
+    "started_at": "2026-12-21T16:29:14.313877",
+    "updated_at": "2026-12-21T16:51:16.953450",
+    "finished_at": "2026-12-21T16:51:16.953450",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "mini-swe-agent-local__converse/arn:aws:bedrock:us-east-1:<account-id>:application-inference-profile/<profile-id>__adhoc": {
+                "n_trials": 0,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "mean": 0.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {},
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": 10976142,
+        "n_cache_tokens": 113623,
+        "n_output_tokens": 82594,
+        "cost_usd": 2.5237753199999986
+    }
+}

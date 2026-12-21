@@ -1,0 +1,21 @@
+[data-button-role=primary]{background:#007a5a;color:#fff}[data-button-role=danger]{background:#e01e5a;color:#fff}[data-button-role=secondary]{background:#1264a3;color:#fff}button{border:0;padding:8px 12px}aside{background:#3f0e40;color:#fff;width:240px;min-height:100vh;float:left;padding:16px}main{margin-left:240px;padding:20px}
+\n#app{display:flex;min-height:100vh}#app aside{float:none;flex:0 0 240px}#app main{margin:0;flex:1;min-width:0}.channel-topic{min-height:24px} [data-testid="channel-topic"]{min-height:24px;display:block;color:#555}\nhtml,body{margin:0;min-height:100%;font-family:Arial,sans-serif}
+#app{display:flex!important;flex-direction:row;align-items:stretch;width:100%;min-height:100vh}
+#app>aside{box-sizing:border-box;display:flex;flex-direction:column;flex:0 0 240px;width:240px;min-height:100vh;margin:0;padding:16px}
+#app>main{box-sizing:border-box;display:flex;flex:1 1 auto;flex-direction:column;width:calc(100% - 240px);min-width:500px;min-height:100vh;margin:0;padding:20px}
+#app>main [data-testid="message-list"]{display:block;flex:1 1 auto;min-height:120px;width:100%}
+#app>main [data-testid="channel-topic"]{display:block;min-height:24px;height:24px}
+#app>[data-testid="thread-panel"]{box-sizing:border-box;flex:0 0 320px;min-height:100vh;padding:20px}
+[hidden]{display:none!important}
+#app[hidden]{display:none!important}
+#create-channel-modal[hidden],#workspace-panel[hidden],#auth-modal[hidden]{display:none!important}
+[data-testid="message"]{position:relative;padding:12px;border-bottom:1px solid #ddd}.toolbar{position:absolute;right:8px;top:4px;background:white}.avatar{display:inline-flex;width:28px;height:28px;border-radius:50%;background:#ddd;align-items:center;justify-content:center;margin-right:8px}
+
+[data-testid="emoji-picker"]{grid-template-columns:repeat(6,32px);gap:4px;}
+[data-testid="emoji-picker"]{display:grid!important}
+[data-testid="emoji-picker"][hidden]{display:none!important}
+#channel-settings-modal,#workspace-settings-modal{background:#fff;padding:24px;position:fixed;z-index:20;top:10%;left:30%;min-width:420px;box-shadow:0 4px 30px #0006}
+#channel-settings-modal[hidden],#workspace-settings-modal[hidden]{display:none!important}
+[data-testid="settings-pane-members"],[data-testid="settings-pane-invitations"],[data-testid="settings-pane-general"]{padding:12px;min-height:40px}
+#channel-settings-modal [data-testid="channel-add-member-input"]{display:block!important;visibility:visible!important}
+#channel-settings-modal [data-testid="channel-settings-close"]{position:relative;z-index:100001;pointer-events:auto;display:inline-block!important;visibility:visible!important}

@@ -1,0 +1,72 @@
+{
+ "boot": [
+  "PIP_EXIT 0",
+  "HEALTHY 3",
+  "CHECKS roles/checks/check_roles_4.sh channels/checks/check_channels_4.sh features/checks/check_features_5.sh cluster/checks/check_cluster_3.sh clients/checks/check_clients_3.sh clients/checks/check_clients_8.sh",
+  ""
+ ],
+ "m2": {
+  "roles/checks/check_roles_4.sh": {
+   "pass": 55,
+   "fail": 0,
+   "skip": 0,
+   "tail": [
+    "RESULT: 55 passed, 0 failed, 0 skipped in 6.2s"
+   ]
+  },
+  "channels/checks/check_channels_4.sh": {
+   "pass": 69,
+   "fail": 0,
+   "skip": 0,
+   "tail": [
+    "RESULT: 69 passed, 0 failed, 0 skipped in 4.1s"
+   ]
+  },
+  "features/checks/check_features_5.sh": {
+   "pass": 34,
+   "fail": 2,
+   "skip": 0,
+   "tail": [
+    "RESULT: 34 passed, 2 failed, 0 skipped in 6.6s"
+   ]
+  },
+  "cluster/checks/check_cluster_3.sh": {
+   "pass": 13,
+   "fail": 0,
+   "skip": 0,
+   "tail": [
+    "RESULT: 13 passed, 0 failed, 0 skipped in 5.9s"
+   ]
+  },
+  "clients/checks/check_clients_3.sh": {
+   "pass": 25,
+   "fail": 0,
+   "skip": 0,
+   "tail": [
+    "RESULT: 25 passed, 0 failed, 0 skipped in 5.0s"
+   ]
+  },
+  "clients/checks/check_clients_8.sh": {
+   "pass": 34,
+   "fail": 0,
+   "skip": 0,
+   "tail": [
+    "RESULT: 34 passed, 0 failed, 0 skipped in 8.4s"
+   ]
+  }
+ },
+ "m2_rules": {
+  "total": 218,
+  "pass": 216,
+  "fail": 2,
+  "skip": 0
+ },
+ "m2_by_component": {
+  "R": "11/11",
+  "channels": "58/58",
+  "clients": "59/59",
+  "cluster": "13/13",
+  "features": "31/33",
+  "roles": "44/44"
+ }
+}

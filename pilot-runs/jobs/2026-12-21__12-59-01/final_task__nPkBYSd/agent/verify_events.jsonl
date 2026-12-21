@@ -1,0 +1,15 @@
+{"event": "alarm", "step": 10, "elapsed": 90, "cost": 0.0, "n_pass": 7, "n_fail": 2, "n_skip": 7, "regressions": []}
+{"event": "alarm", "step": 21, "elapsed": 135, "cost": 0.0, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 28, "elapsed": 185, "cost": 0.0, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 41, "elapsed": 233, "cost": 0.0, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 52, "elapsed": 279, "cost": 0.0, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 64, "elapsed": 328, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 71, "elapsed": 369, "cost": 0.0, "number": 1, "n_pass": 48, "n_fail": 9, "n_skip": 2, "fails": ["users.get", "users.patch_me", "groups.crud", "slash", "dms", "files", "redis.running", "acl.dm_read", "acl.files"]}
+{"event": "alarm", "step": 83, "elapsed": 426, "cost": 0.0, "n_pass": 11, "n_fail": 1, "n_skip": 4, "regressions": ["msg.post", "msg.list", "msg.thread", "msg.reactions", "ws.fanout"]}
+{"event": "alarm", "step": 92, "elapsed": 467, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 98, "elapsed": 524, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 107, "elapsed": 569, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 113, "elapsed": 615, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 120, "elapsed": 661, "cost": 0.0, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "gate", "step": 122, "elapsed": 687, "cost": 0.0, "gate": 1, "fingerprint": "5252f589bdcc91cd", "seconds": 9.8, "n_pass": 59, "n_fail": 0, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 10042, "best_before": -1, "refused": false, "fails": []}
+{"event": "submit_accepted", "step": 122, "elapsed": 687, "cost": 0.0, "how": "checked: 59 passed, 0 failed", "refusals": 0}

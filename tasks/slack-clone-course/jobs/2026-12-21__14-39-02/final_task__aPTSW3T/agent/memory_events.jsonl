@@ -1,0 +1,113 @@
+{"event": "setup", "step": 1, "cost": 0.0125, "items": 76, "on_path": "/usr/local/bin/mem", "auto": true}
+{"event": "render", "step": 1, "cost": 0.0125, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 2, "cost": 0.0154, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 3, "cost": 0.0189, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 4, "cost": 0.0234, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 5, "cost": 0.0284, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 6, "cost": 0.0336, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 7, "cost": 0.0379, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 8, "cost": 0.0435, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 9, "cost": 0.0485, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 10, "cost": 0.0532, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 11, "cost": 0.0608, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 12, "cost": 0.0668, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 13, "cost": 0.0723, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 14, "cost": 0.0792, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 15, "cost": 0.0851, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 16, "cost": 0.0936, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 17, "cost": 0.1002, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 18, "cost": 0.1089, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 19, "cost": 0.1151, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 20, "cost": 0.1212, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 21, "cost": 0.1306, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 22, "cost": 0.1381, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 23, "cost": 0.1453, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 24, "cost": 0.1529, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 25, "cost": 0.1604, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 26, "cost": 0.1679, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 27, "cost": 0.1754, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 28, "cost": 0.1852, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 29, "cost": 0.1932, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 30, "cost": 0.2017, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 31, "cost": 0.2107, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 32, "cost": 0.2197, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 33, "cost": 0.2283, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 34, "cost": 0.2373, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 35, "cost": 0.2469, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 36, "cost": 0.2572, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 37, "cost": 0.2668, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 38, "cost": 0.2766, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 39, "cost": 0.2869, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 40, "cost": 0.2974, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 41, "cost": 0.308, "check": "the harness check at step 41", "source": "live", "passed_sections": ["Auth", "Channels", "Health", "Messages, threads, reactions", "Workspaces"], "failed_sections": ["DMs", "Files", "Frontend hooks", "IRC gateway", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket"], "confirmed": 30, "reopened": 34}
+{"event": "render", "step": 41, "cost": 0.308, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 42, "cost": 0.3194, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 43, "cost": 0.3306, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 44, "cost": 0.3428, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 45, "cost": 0.3537, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 46, "cost": 0.3633, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 47, "cost": 0.3729, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 48, "cost": 0.3826, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 49, "cost": 0.3922, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 50, "cost": 0.4021, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 51, "cost": 0.4142, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 52, "cost": 0.4253, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 53, "cost": 0.4372, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 54, "cost": 0.4478, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 55, "cost": 0.4585, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 56, "cost": 0.4694, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 57, "cost": 0.4807, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 58, "cost": 0.4918, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 59, "cost": 0.5033, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 60, "cost": 0.5145, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 61, "cost": 0.5277, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 62, "cost": 0.5396, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 63, "cost": 0.5515, "full": false, "mem_command": true, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 64, "cost": 0.5644, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 65, "cost": 0.5766, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 66, "cost": 0.5893, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 67, "cost": 0.6019, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 68, "cost": 0.6144, "check": "the harness check at step 68", "source": "live", "passed_sections": ["Auth", "Channels", "DMs", "Health", "Messages, threads, reactions", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": ["Files", "Frontend hooks", "IRC gateway", "Profiles", "Search, slash commands, mentions, read state"], "confirmed": 39, "reopened": 25}
+{"event": "render", "step": 68, "cost": 0.6144, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 69, "cost": 0.628, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 70, "cost": 0.6419, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 71, "cost": 0.6547, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 72, "cost": 0.6677, "check": "harness check 1", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Health", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": ["Files", "Frontend hooks", "IRC gateway"], "confirmed": 50, "reopened": 14}
+{"event": "render", "step": 72, "cost": 0.6677, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 73, "cost": 0.6808, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 74, "cost": 0.6949, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 75, "cost": 0.7083, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 76, "cost": 0.7239, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 77, "cost": 0.7383, "check": "harness check 2", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Health", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": ["Files", "Frontend hooks", "IRC gateway"], "confirmed": 50, "reopened": 14}
+{"event": "render", "step": 77, "cost": 0.7383, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 78, "cost": 0.7528, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 79, "cost": 0.7671, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 80, "cost": 0.7822, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 81, "cost": 0.7974, "check": "harness check 3", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Files", "Frontend hooks", "Health", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": ["IRC gateway"], "confirmed": 59, "reopened": 5}
+{"event": "render", "step": 81, "cost": 0.7974, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 82, "cost": 0.8119, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 83, "cost": 0.8284, "check": "harness check 4", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Files", "Frontend hooks", "Health", "IRC gateway", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": [], "confirmed": 64, "reopened": 0}
+{"event": "render", "step": 83, "cost": 0.8284, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 84, "cost": 0.8443, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 85, "cost": 0.8597, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 86, "cost": 0.8755, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 87, "cost": 0.8927, "check": "harness check 5", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Files", "Frontend hooks", "Health", "IRC gateway", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": [], "confirmed": 64, "reopened": 0}
+{"event": "render", "step": 87, "cost": 0.8927, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 88, "cost": 0.9105, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 89, "cost": 0.9275, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 90, "cost": 0.9454, "check": "harness check 6", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Files", "Frontend hooks", "Health", "IRC gateway", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": [], "confirmed": 64, "reopened": 0}
+{"event": "render", "step": 90, "cost": 0.9454, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 91, "cost": 0.9631, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 92, "cost": 0.9797, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 93, "cost": 0.9969, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 94, "cost": 1.014, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 95, "cost": 1.0309, "check": "harness check 7", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Files", "Frontend hooks", "Health", "IRC gateway", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": [], "confirmed": 64, "reopened": 0}
+{"event": "render", "step": 95, "cost": 1.0309, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 96, "cost": 1.0491, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 97, "cost": 1.0666, "check": "harness check 8", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Files", "Frontend hooks", "Health", "IRC gateway", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": [], "confirmed": 64, "reopened": 0}
+{"event": "render", "step": 97, "cost": 1.0666, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 98, "cost": 1.0846, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 99, "cost": 1.104, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "check_sync", "step": 100, "cost": 1.1206, "check": "harness check 9", "source": "gate", "passed_sections": ["Auth", "Channels", "DMs", "Files", "Frontend hooks", "Health", "IRC gateway", "Messages, threads, reactions", "Profiles", "Resilience", "Search, slash commands, mentions, read state", "User groups, invitations, roles", "WebSocket", "Workspaces"], "failed_sections": [], "confirmed": 64, "reopened": 0}
+{"event": "render", "step": 100, "cost": 1.1206, "full": true, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}
+{"event": "render", "step": 101, "cost": 1.1393, "full": false, "mem_command": false, "done": 0, "skipped": 0, "notes": 0}

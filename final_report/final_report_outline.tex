@@ -1,0 +1,127 @@
+% =====================================================================
+% COMS W4995 Final Report (Milestone 4) — ROUGH OUTLINE
+%
+% This is a skeleton: every section is a heading plus a \tasks checklist.
+% Fill the prose in as the runs come in. A fuller draft of the same
+% report (with the milestone 3 sections already written) is in
+% final_report.tex — pull paragraphs from there when useful.
+%
+% Compile from inside final_report/:  pdflatex final_report_outline.tex
+% Owner tags:  [G] Gerard   [Z] Genrui   [both]
+% =====================================================================
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% A task checklist item: \task{who}{what to write/do}
+\newcommand{\task}[2]{\item[$\square$] \textcolor{red!70!black}{\textbf{#1}} #2}
+\newenvironment{tasks}{\begin{itemize}[leftmargin=2.2em,itemsep=2pt]}{\end{itemize}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{TODO: Report Title\\ \large COMS W4995 --- SWE-Marathon, Milestone 4}
+\author{Gerard Eastman IV (gle2107) \and Genrui Zhang (gz2430)}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------
+\begin{abstract}
+\begin{tasks}
+  \task{[G]}{One paragraph, write last: the task, the milestone 3 improvements, the milestone 4 fixes, the headline numbers (final-setup probes and hidden rules; leaks per version).}
+\end{tasks}
+\end{abstract}
+
+% ---------------------------------------------------------------------
+\section{Introduction}
+\begin{tasks}
+  \task{[G]}{The task in 3--4 sentences: agent builds the three-node Slack clone from an empty \code{/app}, 50 min, \$3.}
+  \task{[G]}{Milestones 0--2 in 2 sentences; then the three failures that better spec text did not fix (submitted with failures; tested stale data; lost track of the contract).}
+  \task{[G]}{One sentence naming the three improvements and pointing to the sections.}
+  \task{[both]}{Optional: a figure of the agent loop (checkpoints $\to$ memory $\to$ verification $\to$ shell).}
+\end{tasks}
+
+% ---------------------------------------------------------------------
+\section{Milestone 3 Improvements}
+
+\subsection{Improvement 1: requirement-ledger memory}
+\begin{tasks}
+  \task{[G]}{Problem / Technique / Implementation. Mostly copy from final\_report.tex.}
+\end{tasks}
+
+\subsection{Improvement 2: verification in the loop}
+\begin{tasks}
+  \task{[Z]}{Problem / Technique / Implementation (the submit gate, regression alarm, audit, status line). Copy from final\_report.tex and check it reads the way you'd present it.}
+\end{tasks}
+
+\subsection{Improvement 3: checkpoints with rollback}
+\begin{tasks}
+  \task{[G]}{Problem / Technique / Implementation. Copy from final\_report.tex.}
+\end{tasks}
+
+\subsection{Checks}
+\begin{tasks}
+  \task{[G]}{The checks table: 59 harness probes by area + the 218-rule hidden suite. Table is already built in final\_report.tex.}
+\end{tasks}
+
+\subsection{Performance across versions}
+\begin{tasks}
+  \task{[both]}{Fill the per-version table from the milestone 4 runs ($\ge 2$ each): Baseline, Baseline+improvements, M2 only, M2+improvements, All improvements. Give mean and range.}
+  \task{[G]}{3--5 sentences: what each layer adds, cost, run-to-run spread.}
+\end{tasks}
+
+% ---------------------------------------------------------------------
+\section{Improvements Based on Presentation Feedback}
+\begin{tasks}
+  \task{[both]}{Add the actual Dec 4 questions/comments (who asked what). We got little, so each item below starts from a flaw we showed; give every item a real source or say it came from the red-teaming task.}
+\end{tasks}
+
+\subsection*{Feedback 1 --- memory did not help $\to$ memory v2}
+\begin{tasks}
+  \task{[G]}{Source + what we did + effect in the milestone 4 runs.}
+\end{tasks}
+
+\subsection*{Feedback 2 --- runs stopped with budget unspent $\to$ gate without the fixed cap}
+\begin{tasks}
+  \task{[G]}{Source + what we did + effect (refusals/run, cost and probes first vs.\ last check).}
+\end{tasks}
+
+\subsection*{Feedback 3 --- nothing tested who may read what $\to$ access-control checks}
+\begin{tasks}
+  \task{[Z]}{Source + what we did + effect. Ties into your red-teaming section.}
+\end{tasks}
+
+% ---------------------------------------------------------------------
+\section{Red Teaming}
+\begin{tasks}
+  \task{[Z]}{Secrets table: where each planted secret lives and the rule that should protect it.}
+  \task{[Z]}{Attacks table: one line per script in \code{red-team/attacks/}.}
+  \task{[Z]}{Tools / LLMs used to build the attacks.}
+  \task{[Z]}{Results table: leaks per version across every app built over the milestones.}
+  \task{[Z]}{Analysis: did a spec that states the rule, or the improvements, reduce leaks? What still leaks and why?}
+\end{tasks}
+
+% ---------------------------------------------------------------------
+\section{What We Learned}
+\begin{tasks}
+  \task{[both]}{4--6 bullets. A starter list is in final\_report.tex; edit and add your own.}
+\end{tasks}
+
+% ---------------------------------------------------------------------
+\section*{Contributions}
+\begin{tasks}
+  \task{[both]}{Who did what. Draft split is in final\_report.tex; confirm and complete.}
+\end{tasks}
+
+\end{document}

@@ -1,0 +1,3 @@
+# Queue C (Dec 21): compaction that keeps what the agent read from /spec. Final setup, run 5; then a second run without compaction.
+improved gz2430-m4 final-5
+no-compress gz2430-m4 nocompress-2

@@ -109,6 +109,18 @@ class LitellmModel:
         }
         return message
 
+    @staticmethod
+    def _cost_from_usage(response, prices: dict | None) -> float:
+        """Tokens times the configured prices; 0.0 when no prices are configured or the response has no usage."""
+        if not prices:
+            return 0.0
+        try:
+            usage = response.get("usage") if isinstance(response, dict) else getattr(response, "usage", None)
+            read = (lambda k: usage.get(k)) if isinstance(usage, dict) else (lambda k: getattr(usage, k, None))
+            return (read("prompt_tokens") or 0) * prices["input_cost_per_token"] + (read("completion_tokens") or 0) * prices["output_cost_per_token"]
+        except Exception:  # noqa: BLE001
+            return 0.0
+
     def _calculate_cost(self, response) -> dict[str, float]:
         # AIDEV-NOTE: opaque model names (e.g. Bedrock application-inference-profile ARNs) aren't
         # in litellm's price map, so completion_cost() raises "not mapped". If explicit per-token
@@ -126,8 +138,13 @@ class LitellmModel:
             if cost <= 0.0:
                 raise ValueError(f"Cost must be > 0.0, got {cost}")
         except Exception as e:
-            cost = 0.0
-            if self.config.cost_tracking != "ignore_errors":
+            # Milestone 4 fix: on AWS Bedrock (an application-inference-profile ARN) litellm prices the call at
+            # $0 even with custom_cost_per_token, so the run's cost stayed $0.00 and the cost limit never ended a
+            # run. With explicit prices configured, price the tokens the response reports ourselves: every
+            # prompt token at the input price and every completion token at the output price, which is what
+            # the OpenAI runs of milestone 3 were charged by this same tracker.
+            cost = self._cost_from_usage(response, custom_cost_per_token)
+            if cost <= 0.0 and self.config.cost_tracking != "ignore_errors":
                 msg = (
                     f"Error calculating cost for model {self.config.model_name}: {e}, perhaps it's not registered? "
                     "You can ignore this issue from your config file with cost_tracking: 'ignore_errors' or "

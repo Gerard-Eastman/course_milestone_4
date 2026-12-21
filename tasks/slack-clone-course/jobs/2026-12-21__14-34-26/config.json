@@ -1,0 +1,28 @@
+{
+    "job_name": "2026-12-21__14-34-26",
+    "jobs_dir": "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/tasks/slack-clone-course/jobs",
+    "verifier": {
+        "disable": true
+    },
+    "agents": [
+        {
+            "name": "mini_swe_agent_local:MiniSweAgentLocal",
+            "model_name": "bedrock/converse/arn:aws:bedrock:us-east-1:<account-id>:application-inference-profile/<profile-id>",
+            "kwargs": {
+                "config_file": "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/tasks/slack-clone-course/course-staff-files/final_task/agent_llm_config/mswea-bedrock-gpt-5.6-luna-no-reasoning.yaml",
+                "cost_limit": 3
+            },
+            "env": {
+                "AWS_ACCESS_KEY_ID": "${AWS_ACCESS_KEY_ID}",
+                "AWS_SECRET_ACCESS_KEY": "${AWS_SECRET_ACCESS_KEY}",
+                "AWS_REGION": "us-east-1",
+                "AWS_DEFAULT_REGION": "us-east-1"
+            }
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks/slack-clone-course/course-staff-files/final_task"
+        }
+    ]
+}

@@ -1,0 +1,122 @@
+% Milestone 4 results, ready to paste into final_report.tex (same \td{who}{what} and \code{} macros).
+% Source of every number: scoring/results-m4/runs.csv (one row per run) and scoring/results-m4/raw/.
+% All runs: Dec 21, 2026, GPT 5.6 Luna through AWS Bedrock, cost limit $3, two runs at a time.
+% \td{G}{update the rows marked final-5/final-6 when those runs are scored}
+
+% ------------------------------------------------------------------ platform note (Section: Checks / setup)
+\paragraph{Platform.} Our OpenAI credits were used up before milestone 4, so every milestone 4 run went
+through AWS Bedrock with the credentials the course provided. Two things had to be fixed before the runs
+counted. (1) The Bedrock config is a separate yaml file, so our switches and prompt text were missing from
+it; \code{scoring/set\_setting.sh} now writes it as a copy of the OpenAI file. (2) litellm has no price for
+the Bedrock inference profile, so the run's cost read \$0.00 and the \$3 limit never applied;
+\code{models/litellm\_model.py} now computes the cost from the token counts and the prices in the yaml
+when litellm returns none. Two pilot runs made before these fixes are kept in \code{pilot-runs/} and are
+not counted. On Bedrock the agent takes about 12 steps a minute, so the \$3 limit, not the 50 minutes,
+ends a run.
+
+% ------------------------------------------------------------------ Table: the five settings
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabular}{llcccc}
+    \toprule
+    Version & Run & Steps / cost (\$) & Probes (59) & M2 rules (218) & Leaks (8) \\
+    \midrule
+    Baseline                    & \code{base-1}     & 38 / 0.27  & 8  & 7   & 7 \\
+                                & \code{base-2}     & 36 / 0.21  & 26 & 17  & 6 \\
+    Baseline + improvements     & \code{baseplus-1} & 139 / 1.96 & 59 & 30  & 0 \\
+                                & \code{baseplus-2} & 108 / 1.48 & 59 & 3   & 0 \\
+    Milestone 2 only            & \code{m2only-1}   & 1 / 0.01   & \multicolumn{3}{c}{empty app} \\
+                                & \code{m2only-2}   & 1 / 0.01   & \multicolumn{3}{c}{empty app} \\
+                                & \code{m2only-3}   & 130 / 2.02 & 58 & 218 & 1 \\
+                                & \code{m2only-4}   & 136 / 2.31 & 58 & 218 & 1 \\
+    Milestone 2 + improvements  & \code{m2plus-1}   & 167 / 3.01 & 59 & 152 & 0 \\
+                                & \code{m2plus-2}   & 103 / 1.16 & 59 & 102 & 0 \\
+    All improvements, 1st version & \code{final-3} & 186 / 3.02 & 59 & 168 & 0 \\
+                                & \code{final-4}    & 155 / 2.33 & 59 & 123 & 0 \\
+    All improvements (final)    & \code{final-5}    & \td{G}{} & & & \\
+                                & \code{final-6}    & \td{G}{} & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Milestone 4 runs. Probes: our 59 contract probes on a clean start. M2 rules: Genrui's
+  milestone 2 suite; the agent can run these checks itself in the three versions that get his spec, and
+  never sees them in the two baseline versions. Leaks: secrets read by an outsider in our eight attacks.
+  ``Milestone 2'' is Genrui's spec (\code{m2-specs/gz2430}); the final versions use it with the
+  file-access rule tightened (\code{m2-specs/gz2430-m4}).}
+  \label{tab:versionperf}
+\end{table}
+
+\paragraph{What each layer adds.}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Without a spec, the improvements carry the result.} The baseline apps pass 8 and 26
+        probes and leak 7 and 6 of 8 secrets. With the improvements both apps pass all 59 probes and leak
+        nothing, for \$1.48 and \$1.96.
+  \item \textbf{The M2 rule suite measures agreement with Genrui's spec, not quality in general.} The
+        baseline-plus-improvements apps pass every probe and 3 and 30 of the 218 rules, because that agent
+        never saw the spec the rules test.
+  \item \textbf{The spec alone builds the best app when the run gets going, and nothing when it does not.}
+        Two of four spec-only runs passed all 218 rules and 58 probes. The other two ended at step 1: the
+        model's first reply narrated a whole build and ended with the submit command, and with no gate the
+        empty \code{/app} was accepted. The same first reply occurred in \code{final-4} and
+        \code{m2plus-1}; there the gate refused it and the run went on.
+  \item \textbf{The remaining leak is the file rule.} Both working spec-only apps let an outsider download
+        the uploaded file (probe \code{acl.files}, attack \code{download\_files.sh}). Every run on the
+        spec with the tightened rule leaked nothing, including the milestone 3 setup (Table~\ref{tab:ablation}).
+  \item \textbf{With the spec, our first milestone 4 version did worse on its rules than the spec alone:}
+        102 to 168 of 218. The ablations below show why.
+\end{itemize}
+
+% ------------------------------------------------------------------ Table: ablations
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabular}{llcccc}
+    \toprule
+    Setting (final spec) & Run & Steps / cost (\$) & Probes (59) & M2 rules (218) & Leaks (8) \\
+    \midrule
+    All improvements, first version   & \code{final-3} & 186 / 3.02 & 59 & 168 & 0 \\
+                                      & \code{final-4} & 155 / 2.33 & 59 & 123 & 0 \\
+    \quad without memory              & \code{nomemory-1}   & 181 / 2.68 & 57 & 179 & 0 \\
+    \quad without compaction          & \code{nocompress-1} & 135 / 3.02 & 59 & 206 & 0 \\
+    Gate and checkpoints only (M4)    & \code{gate2-1}      & 147 / 2.83 & 59 & 216 & 0 \\
+    Milestone 3 final setup           & \code{m3final-1}    & 131 / 3.02 & 59 & 216 & 0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ablations on the final spec, one run each. The two runs before the spec-check gate rule
+  (\code{final-1}, \code{final-2}: 59 probes, 149 and 173 rules, \$1.64 and \$1.56) are in
+  \code{runs.csv}.}
+  \label{tab:ablation}
+\end{table}
+
+\paragraph{Compaction hid the spec.} Every run with compaction on and the spec present passed 102 to 179
+rules (seven runs); every run with it off passed 206 to 216 (three runs, plus the two working spec-only
+runs at 218). The logs show the mechanism. Reading the spec is 43 to 61\% of all command output in a run
+(110,000 to 136,000 of 220,000 to 265,000 characters in the runs without compaction), and those agents
+read each spec file once. Our compaction shortened every output older than ten steps to its first 300 and
+last 150 characters, the spec included. The compacted agents re-read the same check sources up to seven
+times (\code{check\_features.py} in \code{final-3}) and read fewer spec files (20 against 21 to 27). The
+saving we reported (41 to 47\% of the text) was mostly the spec. The final version adds one rule to the
+compaction: output of a command that reads files under \code{/spec} is never shortened.
+\td{G}{result of final-5/final-6 with that rule; and nocompress-2 as the second run without compaction.}
+
+\paragraph{Compaction and cost.} The three harness runs without compaction got 131 to 147 steps for \$2.83 to \$3.02; the runs of the
+first version that reached the limit got 167 and 186 for \$3. At step 120 the compacted runs sent 82,000 to 91,000 input tokens against 115,000 to
+127,000. Most of what is sent is the agent's own earlier commands (the files it wrote), which compaction
+never touches.
+
+\paragraph{The spec-check gate rule.} In \code{final-1} and \code{final-2} the agent submitted after 11
+minutes with every probe passing and about half the budget unspent, while 69 and 45 of the spec's rules
+still failed. We added a rule: when every probe passes at a submit, the gate runs the final checks in
+\code{/spec} on the same clean cluster and refuses the submit while rules fail and at least 10 minutes and
+\$0.60 remain, at most six times, and no longer after two submits in a row without progress. It fired as
+designed and did not raise the rule count in the first version (Table~\ref{tab:versionperf}), for three
+reasons we can see in the logs: \code{final-3} first submitted with \$2.21 spent and hit the cost limit 33
+steps after the refusal; in \code{final-4} a later check found two probes broken and the rollback restored
+the earlier code, discarding the rule progress made since; in \code{m2plus-2} the agent resubmitted after
+small fixes, used up the six refusals at 99 rules and was let through with \$1.84 unspent.
+
+\paragraph{How the numbers were measured.} Each app was scored once outside the run: fresh copy, fresh
+virtual environment, \code{start.sh}, then the 59 probes, the M2 rule suite and the eight attacks
+(\code{scoring/grade\_local.sh}, \code{grade\_m2\_local.sh}, \code{redteam\_local.sh}). Two probe scores
+came out below the in-run gate result on the first pass (\code{m2plus-1} 48, \code{baseplus-2} 52) and at
+59 on a repeat; we report the repeat and re-ran any score below its in-run result. For two apps without the
+spec the rule suite reported fewer than 218 rules because some checks stopped early; we count the rules
+that passed. One or two runs per setting cannot separate settings that differ by a few rules.

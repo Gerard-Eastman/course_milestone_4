@@ -1,0 +1,67 @@
+{"event": "setup", "step": 1, "cost": 0.0, "on_path": "/usr/local/bin/ckpt"}
+{"event": "auto", "step": 3, "cost": 0.0, "n": 1, "files": ["requirements.txt"]}
+{"event": "auto", "step": 4, "cost": 0.0, "n": 2, "files": ["schema.sql"]}
+{"event": "auto", "step": 5, "cost": 0.0, "n": 3, "files": ["core.py"]}
+{"event": "auto", "step": 6, "cost": 0.0, "n": 4, "files": ["server.py"]}
+{"event": "auto", "step": 7, "cost": 0.0, "n": 5, "files": ["supervisor.py"]}
+{"event": "auto", "step": 8, "cost": 0.0, "n": 6, "files": ["start.sh"]}
+{"event": "auto", "step": 10, "cost": 0.0, "n": 7, "files": ["api_auth.py", "core.py", "server.py"]}
+{"event": "auto", "step": 12, "cost": 0.0, "n": 8, "files": ["core.py"]}
+{"event": "auto", "step": 14, "cost": 0.0, "n": 9, "files": ["core.py"]}
+{"event": "auto", "step": 16, "cost": 0.0, "n": 10, "files": ["api_channels.py", "api_workspaces.py", "core.py"]}
+{"event": "auto", "step": 17, "cost": 0.0, "n": 11, "files": ["core.py"]}
+{"event": "auto", "step": 18, "cost": 0.0, "n": 12, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 21, "cost": 0.0, "n": 13, "files": ["api_channels.py", "core.py"]}
+{"event": "auto", "step": 22, "cost": 0.0, "n": 14, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 24, "cost": 0.0, "n": 15, "files": ["api_workspaces.py", "core.py"]}
+{"event": "auto", "step": 25, "cost": 0.0, "n": 16, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 26, "cost": 0.0, "n": 17, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 31, "cost": 0.0, "n": 18, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 33, "cost": 0.0, "n": 19, "files": ["api_channels.py", "api_workspaces.py", "core.py"]}
+{"event": "auto", "step": 34, "cost": 0.0, "n": 20, "files": ["core.py"]}
+{"event": "auto", "step": 36, "cost": 0.0, "n": 21, "files": ["api_messages.py", "core.py"]}
+{"event": "auto", "step": 38, "cost": 0.0, "n": 22, "files": ["api_channels.py", "api_messages.py", "api_workspaces.py", "core.py"]}
+{"event": "auto", "step": 39, "cost": 0.0, "n": 23, "files": ["api_messages.py"]}
+{"event": "auto", "step": 40, "cost": 0.0, "n": 24, "files": ["core.py"]}
+{"event": "auto", "step": 41, "cost": 0.0, "n": 25, "files": ["core.py"]}
+{"event": "auto", "step": 42, "cost": 0.0, "n": 26, "files": ["core.py"]}
+{"event": "auto", "step": 48, "cost": 0.0, "n": 27, "files": ["core.py"]}
+{"event": "auto", "step": 53, "cost": 0.0, "n": 28, "files": ["api_channels.py"]}
+{"event": "auto", "step": 54, "cost": 0.0, "n": 29, "files": ["api_channels.py"]}
+{"event": "auto", "step": 58, "cost": 0.0, "n": 30, "files": ["api_channels.py", "core.py"]}
+{"event": "auto", "step": 59, "cost": 0.0, "n": 31, "files": ["core.py"]}
+{"event": "auto", "step": 61, "cost": 0.0, "n": 32, "files": ["core.py"]}
+{"event": "auto", "step": 63, "cost": 0.0, "n": 33, "files": ["core.py"]}
+{"event": "auto", "step": 65, "cost": 0.0, "n": 34, "files": ["core.py"]}
+{"event": "auto", "step": 66, "cost": 0.0, "n": 35, "files": ["core.py"]}
+{"event": "auto", "step": 67, "cost": 0.0, "n": 36, "files": ["core.py"]}
+{"event": "auto", "step": 69, "cost": 0.0, "n": 37, "files": ["api_channels.py"]}
+{"event": "auto", "step": 71, "cost": 0.0, "n": 38, "files": ["server.py"]}
+{"event": "auto", "step": 72, "cost": 0.0, "n": 39, "files": ["api_channels.py"]}
+{"event": "auto", "step": 73, "cost": 0.0, "n": 40, "files": ["api_channels.py"]}
+{"event": "auto", "step": 75, "cost": 0.0, "n": 41, "files": ["api_features.py"]}
+{"event": "auto", "step": 77, "cost": 0.0, "n": 42, "files": ["api_channels.py", "api_messages.py"]}
+{"event": "auto", "step": 79, "cost": 0.0, "n": 43, "files": ["api_features.py", "api_messages.py", "core.py", "schema.sql", "server.py"]}
+{"event": "auto", "step": 80, "cost": 0.0, "n": 44, "files": ["api_features.py"]}
+{"event": "auto", "step": 81, "cost": 0.0, "n": 45, "files": ["api_messages.py"]}
+{"event": "auto", "step": 84, "cost": 0.0, "n": 46, "files": ["api_messages.py"]}
+{"event": "auto", "step": 85, "cost": 0.0, "n": 47, "files": ["api_messages.py"]}
+{"event": "auto", "step": 87, "cost": 0.0, "n": 48, "files": ["api_features.py", "schema.sql"]}
+{"event": "auto", "step": 89, "cost": 0.0, "n": 49, "files": ["api_features.py", "core.py", "server.py"]}
+{"event": "auto", "step": 92, "cost": 0.0, "n": 50, "files": ["api_features.py", "core.py"]}
+{"event": "auto", "step": 96, "cost": 0.0, "n": 51, "files": ["api_features.py"]}
+{"event": "auto", "step": 99, "cost": 0.0, "n": 52, "files": ["api_features.py", "core.py", "server.py"]}
+{"event": "auto", "step": 104, "cost": 0.0, "n": 53, "files": ["irc.py"]}
+{"event": "auto", "step": 105, "cost": 0.0, "n": 54, "files": ["supervisor.py"]}
+{"event": "auto", "step": 106, "cost": 0.0, "n": 55, "files": ["irc.py"]}
+{"event": "auto", "step": 108, "cost": 0.0, "n": 56, "files": ["irc.py"]}
+{"event": "auto", "step": 110, "cost": 0.0, "n": 57, "files": ["irc.py"]}
+{"event": "auto", "step": 112, "cost": 0.0, "n": 58, "files": ["api_static.py", "static/app.css", "static/app.js", "static/index.html", "static/msgs.js", "static/settings.js"]}
+{"event": "auto", "step": 113, "cost": 0.0, "n": 59, "files": ["static/app.css"]}
+{"event": "auto", "step": 115, "cost": 0.0, "n": 60, "files": ["static/app.css"]}
+{"event": "auto", "step": 117, "cost": 0.0, "n": 61, "files": ["static/app.js"]}
+{"event": "auto", "step": 118, "cost": 0.0, "n": 62, "files": ["static/app.js"]}
+{"event": "auto", "step": 120, "cost": 0.0, "n": 63, "files": ["static/msgs.js"]}
+{"event": "auto", "step": 122, "cost": 0.0, "n": 64, "files": ["static/settings.js"]}
+{"event": "auto", "step": 126, "cost": 0.0, "n": 65, "files": ["core.py", "notify.py", "server.py", "supervisor.py"]}
+{"event": "auto", "step": 128, "cost": 0.0, "n": 66, "files": ["notify.py"]}

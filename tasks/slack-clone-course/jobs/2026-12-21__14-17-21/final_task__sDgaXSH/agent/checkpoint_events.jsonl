@@ -1,0 +1,83 @@
+{"event": "setup", "step": 1, "cost": 0.01, "on_path": "/usr/local/bin/ckpt"}
+{"event": "gate_unmatched", "step": 1, "cost": 0.01, "gate": 1}
+{"event": "auto", "step": 5, "cost": 0.0219, "n": 1, "files": ["requirements.txt"]}
+{"event": "auto", "step": 6, "cost": 0.0266, "n": 2, "files": ["schema.sql"]}
+{"event": "auto", "step": 8, "cost": 0.0354, "n": 3, "files": ["core.py"]}
+{"event": "auto", "step": 9, "cost": 0.0402, "n": 4, "files": ["api_auth.py"]}
+{"event": "auto", "step": 10, "cost": 0.0457, "n": 5, "files": ["server.py", "start.sh", "supervisor.py"]}
+{"event": "auto", "step": 12, "cost": 0.0553, "n": 6, "files": ["server.py"]}
+{"event": "auto", "step": 14, "cost": 0.0675, "n": 7, "files": ["api_workspaces.py", "core.py"]}
+{"event": "auto", "step": 15, "cost": 0.0731, "n": 8, "files": ["server.py"]}
+{"event": "auto", "step": 16, "cost": 0.079, "n": 9, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 18, "cost": 0.0911, "n": 10, "files": ["api_workspaces.py", "core.py"]}
+{"event": "auto", "step": 19, "cost": 0.0972, "n": 11, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 20, "cost": 0.1027, "n": 12, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 22, "cost": 0.1152, "n": 13, "files": ["api_workspaces.py", "core.py"]}
+{"event": "auto", "step": 23, "cost": 0.1214, "n": 14, "files": ["api_workspaces.py"]}
+{"event": "auto", "step": 30, "cost": 0.1738, "n": 15, "files": ["api_messages.py", "server.py"]}
+{"event": "auto", "step": 33, "cost": 0.2015, "n": 16, "files": ["api_messages.py"]}
+{"event": "auto", "step": 35, "cost": 0.221, "n": 17, "files": ["api_messages.py"]}
+{"event": "auto", "step": 37, "cost": 0.241, "n": 18, "files": ["api_messages.py"]}
+{"event": "auto", "step": 38, "cost": 0.2514, "n": 19, "files": ["api_messages.py", "core.py", "server.py"]}
+{"event": "auto", "step": 40, "cost": 0.2712, "n": 20, "files": ["api_features.py", "api_messages.py", "core.py", "schema.sql", "server.py"]}
+{"event": "auto", "step": 41, "cost": 0.281, "n": 21, "files": ["api_messages.py"]}
+{"event": "auto", "step": 44, "cost": 0.3121, "n": 22, "files": ["api_messages.py"]}
+{"event": "auto", "step": 45, "cost": 0.3232, "n": 23, "files": ["api_messages.py"]}
+{"event": "auto", "step": 47, "cost": 0.3436, "n": 24, "files": ["api_messages.py"]}
+{"event": "auto", "step": 48, "cost": 0.3543, "n": 25, "files": ["api_profiles.py", "api_workspaces.py", "server.py"]}
+{"event": "auto", "step": 54, "cost": 0.4179, "n": 26, "files": ["api_messages.py"]}
+{"event": "auto", "step": 56, "cost": 0.4412, "n": 27, "files": ["api_messages.py"]}
+{"event": "auto", "step": 58, "cost": 0.4662, "n": 28, "files": ["server.py", "static/index.html"]}
+{"event": "auto", "step": 59, "cost": 0.4783, "n": 29, "files": ["server.py", "static/index.html"]}
+{"event": "auto", "step": 60, "cost": 0.4908, "n": 30, "files": ["server.py", "static/index.html"]}
+{"event": "auto", "step": 61, "cost": 0.5028, "n": 31, "files": ["server.py"]}
+{"event": "auto", "step": 64, "cost": 0.5423, "n": 32, "files": ["server.py", "static/index.html"]}
+{"event": "auto", "step": 66, "cost": 0.5675, "n": 33, "files": ["static/index.html"]}
+{"event": "auto", "step": 67, "cost": 0.5806, "n": 34, "files": ["static/index.html"]}
+{"event": "auto", "step": 70, "cost": 0.6192, "n": 35, "files": ["static/index.html"]}
+{"event": "auto", "step": 71, "cost": 0.6325, "n": 36, "files": ["api_profiles.py"]}
+{"event": "auto", "step": 72, "cost": 0.6477, "n": 37, "files": ["api_misc.py", "server.py"]}
+{"event": "auto", "step": 74, "cost": 0.6763, "n": 38, "files": ["irc_gateway.py", "server.py", "supervisor.py"]}
+{"event": "auto", "step": 77, "cost": 0.7181, "n": 39, "files": ["supervisor.py"]}
+{"event": "auto", "step": 78, "cost": 0.7328, "n": 40, "files": ["static/index.html"]}
+{"event": "auto", "step": 79, "cost": 0.7475, "n": 41, "files": ["static/index.html"]}
+{"event": "auto", "step": 82, "cost": 0.7928, "n": 42, "files": ["server.py"]}
+{"event": "auto", "step": 84, "cost": 0.8242, "n": 43, "files": ["api_misc.py"]}
+{"event": "auto", "step": 86, "cost": 0.857, "n": 44, "files": ["api_messages.py"]}
+{"event": "auto", "step": 87, "cost": 0.8743, "n": 45, "files": ["api_messages.py"]}
+{"event": "auto", "step": 88, "cost": 0.8911, "n": 46, "files": ["api_messages.py", "api_misc.py"]}
+{"event": "auto", "step": 90, "cost": 0.9256, "n": 47, "files": ["api_messages.py", "schema.sql", "server.py"]}
+{"event": "auto", "step": 91, "cost": 0.9442, "n": 48, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 93, "cost": 0.9782, "n": 49, "files": ["static/index.html"]}
+{"event": "auto", "step": 95, "cost": 1.0128, "n": 50, "files": ["static/index.html"]}
+{"event": "auto", "step": 96, "cost": 1.0308, "n": 51, "files": ["static/index.html"]}
+{"event": "auto", "step": 98, "cost": 1.0671, "n": 52, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 99, "cost": 1.0857, "n": 53, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 102, "cost": 1.14, "n": 54, "files": ["irc_gateway.py"]}
+{"event": "gate", "step": 108, "cost": 1.2505, "gate": 2, "n_pass": 59, "n": 54, "best": {"gate": 2, "n_pass": 59, "n": 54, "spec_pass": 121}}
+{"event": "auto", "step": 109, "cost": 1.2702, "n": 55, "files": ["api_messages.py", "api_workspaces.py", "core.py", "irc_gateway.py"]}
+{"event": "auto", "step": 112, "cost": 1.3277, "n": 56, "files": ["api_messages.py", "api_workspaces.py"]}
+{"event": "auto", "step": 113, "cost": 1.3478, "n": 57, "files": ["api_messages.py"]}
+{"event": "auto", "step": 114, "cost": 1.3684, "n": 58, "files": ["api_messages.py", "api_misc.py"]}
+{"event": "auto", "step": 116, "cost": 1.4092, "n": 59, "files": ["api_messages.py", "api_misc.py"]}
+{"event": "auto", "step": 117, "cost": 1.4311, "n": 60, "files": ["api_messages.py", "api_misc.py"]}
+{"event": "auto", "step": 119, "cost": 1.4742, "n": 61, "files": ["api_messages.py", "api_misc.py"]}
+{"event": "auto", "step": 120, "cost": 1.4965, "n": 62, "files": ["api_messages.py", "api_misc.py"]}
+{"event": "auto", "step": 122, "cost": 1.5411, "n": 63, "files": ["api_messages.py", "server.py"]}
+{"event": "auto", "step": 124, "cost": 1.5858, "n": 64, "files": ["api_messages.py"]}
+{"event": "auto", "step": 126, "cost": 1.6319, "n": 65, "files": ["api_messages.py"]}
+{"event": "auto", "step": 127, "cost": 1.6556, "n": 66, "files": ["api_messages.py", "schema.sql", "server.py"]}
+{"event": "auto", "step": 128, "cost": 1.6778, "n": 67, "files": ["api_messages.py", "supervisor.py"]}
+{"event": "auto", "step": 130, "cost": 1.7224, "n": 68, "files": ["server.py"]}
+{"event": "auto", "step": 133, "cost": 1.79, "n": 69, "files": ["api_messages.py"]}
+{"event": "auto", "step": 136, "cost": 1.8592, "n": 70, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 137, "cost": 1.8829, "n": 71, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 140, "cost": 1.9528, "n": 72, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 143, "cost": 2.0257, "n": 73, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 144, "cost": 2.0502, "n": 74, "files": ["irc_gateway.py"]}
+{"event": "rolled_back", "step": 145, "cost": 2.0748, "gate": 3, "n_pass": 57, "best": {"gate": 2, "n_pass": 59, "n": 54, "spec_pass": 121}, "attempt": 74, "regressed": ["irc.bridge", "irc.join"], "removed": [], "written": ["api_messages.py", "api_misc.py", "api_workspaces.py", "core.py", "irc_gateway.py", "schema.sql", "server.py", "supervisor.py"], "restarted": true, "rollbacks": 1}
+{"event": "gate", "step": 145, "cost": 2.0748, "gate": 3, "n_pass": 57, "n": 74, "best": {"gate": 2, "n_pass": 59, "n": 54, "spec_pass": 121}}
+{"event": "auto", "step": 150, "cost": 2.1976, "n": 76, "files": ["api_messages.py", "api_misc.py", "api_workspaces.py", "core.py", "irc_gateway.py", "schema.sql", "server.py", "supervisor.py"]}
+{"event": "auto", "step": 151, "cost": 2.2242, "n": 77, "files": ["irc_gateway.py"]}
+{"event": "auto", "step": 153, "cost": 2.2758, "n": 78, "files": ["irc_gateway.py"]}
+{"event": "final_unchecked", "step": 155, "cost": 2.3267, "best": {"gate": 2, "n_pass": 59, "n": 54, "spec_pass": 121}}

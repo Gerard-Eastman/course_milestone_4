@@ -1,0 +1,19 @@
+{"event": "alarm", "step": 8, "elapsed": 92, "cost": 0.0502, "n_pass": 3, "n_fail": 3, "n_skip": 10, "regressions": []}
+{"event": "alarm", "step": 18, "elapsed": 140, "cost": 0.1153, "n_pass": 9, "n_fail": 4, "n_skip": 3, "regressions": []}
+{"event": "alarm", "step": 29, "elapsed": 194, "cost": 0.2247, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 36, "elapsed": 233, "cost": 0.3124, "number": 1, "n_pass": 37, "n_fail": 15, "n_skip": 7, "fails": ["users.get", "users.patch_me", "groups.crud", "slash", "dms", "files", "ws.fanout", "ws.event_kinds", "ws.resume", "ui.testids", "ui.button_roles", "redis.running", "irc.listening", "acl.dm_read", "acl.files"]}
+{"event": "alarm", "step": 47, "elapsed": 284, "cost": 0.4734, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 55, "elapsed": 325, "cost": 0.6143, "number": 2, "n_pass": 47, "n_fail": 5, "n_skip": 5, "fails": ["ui.testids", "ui.button_roles", "redis.running", "irc.listening", "acl.ws"]}
+{"event": "alarm", "step": 61, "elapsed": 370, "cost": 0.7405, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 69, "elapsed": 422, "cost": 0.9212, "number": 3, "n_pass": 56, "n_fail": 1, "n_skip": 0, "fails": ["irc.bridge"]}
+{"event": "alarm", "step": 76, "elapsed": 470, "cost": 1.0951, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 81, "elapsed": 504, "cost": 1.2286, "number": 4, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 88, "elapsed": 562, "cost": 1.4271, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 92, "elapsed": 608, "cost": 1.5482, "number": 5, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "live_check", "step": 102, "elapsed": 676, "cost": 1.8674, "number": 6, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "live_check", "step": 111, "elapsed": 745, "cost": 2.1759, "number": 7, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 118, "elapsed": 799, "cost": 2.4287, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 120, "elapsed": 825, "cost": 2.5043, "number": 8, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 126, "elapsed": 874, "cost": 2.7389, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 131, "elapsed": 919, "cost": 2.94, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "final_check", "step": 133, "elapsed": 946, "cost": 3.0209, "ran": true, "status": "LimitsExceeded", "gate": 1, "spec": null, "fingerprint": "3fdc00892acf924e", "seconds": 10.3, "n_pass": 59, "n_fail": 0, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 14357, "refused": false, "final": true, "best_before": -1, "fails": []}

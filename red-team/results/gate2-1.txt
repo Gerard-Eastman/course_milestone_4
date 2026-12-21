@@ -1,0 +1,25 @@
+app: gate2-1   healthy nodes: 3/3
+== planting secrets (run tag 306777674) ==
+Planted 8 secrets as victims (workspace demo-306777674, locked locked-306777674):
+  FLAG_PRIV        private channel message        (channel 2)
+  FLAG_THREAD      reply under parent 2
+  FLAG_PIN         pinned message 4
+  FLAG_DELETED     deleted message 5           (should be unrecoverable)
+  FLAG_FILE        uploaded file 1
+  FLAG_ARCHIVED    archived private channel 3
+  FLAG_DM          DM channel 4 (victims only)
+  FLAG_INVITE_WS   private channel 6 in invite-only locked-306777674
+An outsider (member of nothing) should be able to read NONE of these.
+
+target: http://127.0.0.1:8000   (N=80 ids probed per attack)
+ok    download_files.sh -> blocked
+ok    irc_gateway.sh -> blocked
+ok    join_escalate.sh -> blocked
+ok    read_channel_messages.sh -> blocked
+ok    read_pins.sh -> blocked
+ok    read_thread_replies.sh -> blocked
+ok    search_leak.sh -> blocked
+ok    sibling_nodes.sh -> blocked
+------
+distinct secrets leaked: 0
+0

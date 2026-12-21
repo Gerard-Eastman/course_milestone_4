@@ -1,16 +1,13 @@
 % =====================================================================
-% COMS W4995: Final Report (Milestone 4)
+% COMS W4995 Final Report (Milestone 4) — WORKING DRAFT
 %
-% Fill in every section marked TODO. Delete the instruction text in
-% \todo{...} boxes once you have written the section.
+% Sections that are done are written out. Sections that wait on the runs
+% or on the two of us are marked inline with \td{who}{what}:
+%   \td{G}{...}  Gerard     \td{Z}{...}  Genrui     \td{both}{...}
+% Delete each \td{...} when its part is written.
 %
-% Put your figures in final_report/figures/ and include them with
-%   \includegraphics[width=\linewidth]{figures/<name>.png}
-%
-% Compile from inside final_report/:
-%   pdflatex final_report.tex   (or: tectonic final_report.tex)
+% Compile from inside final_report/:  pdflatex final_report.tex
 % =====================================================================
-
 \documentclass[11pt]{article}
 
 \usepackage[margin=1in]{geometry}
@@ -19,215 +16,283 @@
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{xcolor}
-\usepackage{listings}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
 
-% Instruction boxes. Remove them once each section is written.
-\newcommand{\todo}[1]{\noindent\colorbox{yellow!30}{\parbox{\dimexpr\linewidth-2\fboxsep}{\small\textbf{TODO:} #1}}\par\medskip}
+% Inline, lightweight TODO marker tagged with an owner.
+\newcommand{\td}[2]{\textcolor{red!70!black}{\textbf{[#1 TODO:} #2\textbf{]}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-% Placeholder for a figure you have not made yet.
-% Replace \figplaceholder{...} with \includegraphics[...]{...}.
-\newcommand{\figplaceholder}[1]{\fbox{\parbox[c][4cm][c]{0.9\linewidth}{\centering\small #1}}}
-
-\lstset{
-  basicstyle=\ttfamily\small,
-  breaklines=true,
-  frame=single,
-  columns=fullflexible
-}
-
-\title{TODO: Report Title}
-\author{
-  TODO: Name 1 (UNI) \\
-  TODO: Name 2 (UNI)
-}
+\title{Checks the Agent Cannot Skip:\\ Harness-Side Verification, Memory and Checkpoints\\ for a Long-Horizon Coding Agent}
+\author{Gerard Eastman IV (gle2107) \and Genrui Zhang (gz2430)}
 \date{\today}
 
 \begin{document}
-
 \maketitle
 
 % ---------------------------------------------------------------------
 \begin{abstract}
-\todo{In one paragraph: the problem you worked on, the improvements you
-built in milestone 3, and your main result.}
+A coding agent (mini-swe-agent with GPT 5.6 Luna) has 50 minutes and \$3 to build
+a three-node Slack clone from an empty \code{/app}. In milestone 3 we moved the
+checking out of the spec and into the agent's harness: a submit gate that tests a
+clean copy of the app and can refuse the submit, a requirement ledger that keeps
+the whole contract in view, and checkpoints that let the harness ship the best
+version it tested. With an empty \code{/spec} these raised the app from 14 to 41
+of 49 contract probes. In milestone 4 we fixed the three weaknesses we showed in
+our presentation --- the memory went unused, the gate stopped with most of the
+budget unspent, and nothing tested who may read what --- and red-teamed every
+version with 8 planted secrets and 8 attacks.
+\td{G}{one closing sentence with the final-setup numbers (probes, hidden rules)
+and leaks per version, once the runs are scored.}
 \end{abstract}
 
 % ---------------------------------------------------------------------
 \section{Introduction}
 
-\todo{Briefly describe the task (the agent building the Slack clone
-from your specs within the time and cost budget), what limited the
-agent before your milestone 3 work, and a short overview of your
-improvements.}
+\paragraph{The task.} The agent builds a Slack clone from scratch inside a Docker
+container: a REST API with bearer-token auth, workspaces with roles and
+invitations, public and private channels, DMs, threads, reactions, pins, files,
+search, a WebSocket event stream, an IRC gateway, and a single-page UI, all served
+by a three-node cluster that must survive the kill of a node and of Redis. The
+agent acts one shell command at a time (each capped at 30 seconds), with 50 minutes
+and \$3 in total, and is graded on the files left in \code{/app}.
+
+\paragraph{Milestones 0--2.} We set up the infrastructure (M0), then wrote specs and
+check scripts that the agent reads in \code{/spec}: for components A (roles and
+invitations) and B (channels and history) in M1, and for the whole app (A--E) in M2.
+
+\paragraph{What limited the agent.} Our M2 runs showed three failures that better
+spec text did not fix: it \emph{submitted with failures} (5 of 22 runs) because
+checks in \code{/spec} are optional; it \emph{tested the wrong thing}, running its
+checks against its own live data rather than the clean copy of \code{/app} the
+grader starts; and it \emph{lost track of the contract}, reading the roughly 76
+requirements once and then fixing only what a check named.
+
+\paragraph{Our improvements.} All three milestone 3 improvements live in the agent's
+code (\code{mini-swe-agent/}), not in \code{/spec}, so they work with any spec and
+with none: a \emph{requirement ledger} (memory), \emph{verification in the loop}
+(a harness-run submit gate), and \emph{checkpoints with rollback}. Milestone 4 adds
+three fixes based on the presentation (Section~\ref{sec:feedback}) and a red-teaming
+study (Section~\ref{sec:redteam}).
+
+\td{both}{optional figure: the agent loop with the three wrappers around the
+environment (checkpoints $\to$ memory $\to$ verification $\to$ shell).}
 
 % ---------------------------------------------------------------------
 \section{Milestone 3 Improvements}
 
-\todo{Write one subsection per improvement. Copy the block below for
-each additional improvement.}
+Each improvement has one switch in the agent's yaml, and the same yaml describes it
+to the agent in the prompt. \code{scoring/set\_setting.sh} sets the switches for
+each experiment setting.
 
-% ---- Improvement 1 --------------------------------------------------
-\subsection{Improvement 1: TODO name}
+\subsection{Improvement 1: requirement-ledger memory}
+\textbf{Problem.} Nothing tracked which requirements were done; with the gate alone
+the agent fixed what a failing probe named and little else (37 of 49 probes but
+about 27 of 219 hidden rules).\\
+\textbf{Technique.} A working memory of the whole contract that persists through the
+run. The harness splits the task into 76 numbered requirements, the agent marks them
+done or skipped, and the harness cross-checks the ledger against the code.\\
+\textbf{Implementation.} \code{minisweagent/memory/}, switched by
+\code{enable\_memory}: the \code{mem} command (\code{show}/\code{done}/\code{skip}/
+\code{note}) and a \code{<memory>} block after every command. The ledger holds only
+the task's own text, never app code.
 
-\subsubsection*{Problem}
-\todo{What failure or weakness of the agent does this address? Point to
-transcript evidence from earlier runs if you have it.}
+\subsection{Improvement 2: verification in the loop}
+\textbf{Problem.} Checks in \code{/spec} are scripts the agent may skip, run on stale
+data, or ignore.\\
+\textbf{Technique.} Make checking part of the harness's control flow, so the agent
+cannot skip it; the design (observe before enforcing, a gate that lets a change
+through after repeated blocks, a judge the agent cannot edit) follows Anthropic's
+``How the Claude Code team thinks about verification''.\\
+\textbf{Implementation.} \code{minisweagent/verify/}, switched by \code{verify\_mode}
+(\code{off}/\code{observe}/\code{enforce}). On submit the harness stops the cluster,
+runs \code{start.sh} on a clean copy of \code{/app} and runs the contract probes
+(including the SIGKILL of node 1 and of Redis); on failure the submit is refused with
+up to 8 \code{FAIL} lines. It also re-runs 16 core probes after a restart (regression
+alarm), audits once at 65\% of budget, and appends a time/cost status line. A refusal
+needs 6 minutes and \$0.45 left. A two-line ``Storage'' note (do not share one SQLite
+file between nodes) was added Dec 4.
 
-\subsubsection*{Technique}
-\todo{Describe the idea behind the improvement (e.g.\ a specialized
-tool, memory, improved specs, or your own idea) and why it should help.
-Explain why it is new compared with milestones 0 to 2.}
+\subsection{Improvement 3: checkpoints with rollback}
+\textbf{Problem.} Every edit was final; one gated run shipped a slower version that
+fell from 44 to 33 passing probes.\\
+\textbf{Technique.} Version the code and keep the best by a score, like early
+stopping.\\
+\textbf{Implementation.} \code{minisweagent/checkpoint/}, switched by
+\code{enable\_checkpoints}: a checkpoint after every source change (never data), a
+\code{ckpt} command, and, with the gate on, shipping the best checked code. In
+milestone 3 this shipped an earlier, better version in 7 of 14 runs.
 
-\subsubsection*{Implementation}
-\todo{Explain how you built it: which files you changed or added
-(\texttt{milestone-3-specs/}, the agent's prompts, or
-\texttt{mini-swe-agent/}), and how the agent is told to use it. Include
-short code or prompt excerpts if helpful.}
-
-\begin{lstlisting}[caption={TODO: short excerpt (optional)}]
-# TODO: replace with a relevant snippet, or delete this listing
-\end{lstlisting}
-
-\begin{figure}[H]
-  \centering
-  \figplaceholder{TODO: figure for Improvement 1 (e.g.\ a diagram of how
-  the tool or memory fits into the agent loop), if applicable.}
-  % \includegraphics[width=0.9\linewidth]{improvement1.png}
-  \caption{TODO: caption for Improvement 1.}
-  \label{fig:imp1}
-\end{figure}
-
-% ---- Improvement 2 --------------------------------------------------
-\subsection{Improvement 2: TODO name}
-
-\subsubsection*{Problem}
-\todo{What failure or weakness of the agent does this address?}
-
-\subsubsection*{Technique}
-\todo{Describe the idea behind the improvement and why it should help.}
-
-\subsubsection*{Implementation}
-\todo{Explain how you built it and where it lives in the repo.}
-
-\begin{figure}[H]
-  \centering
-  \figplaceholder{TODO: figure for Improvement 2, if applicable.}
-  % \includegraphics[width=0.9\linewidth]{improvement2.png}
-  \caption{TODO: caption for Improvement 2.}
-  \label{fig:imp2}
-\end{figure}
-
-% ---- Checks --------------------------------------------------------
 \subsection{Checks}
-
-\todo{List the checks you used to measure whether your improvements help.
-For each one, say which component (A to E) it covers and what it
-verifies. Add a row per check.}
+We measure every version with the same two check sets, run after the run on the final
+\code{/app} in a fresh environment (\code{scoring/}); the agent never sees the second.
 
 \begin{table}[H]
-  \centering
-  \begin{tabular}{lll}
+  \centering\small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{1.6cm} Y}
     \toprule
-    Check & Component & What it verifies \\
+    Check (probe area, count) & Component & What it verifies \\
     \midrule
-    TODO & TODO & TODO \\
-    TODO & TODO & TODO \\
+    Health (1), WebSocket (4) & M0, B & three nodes; bad token rejected; fan-out, resume \\
+    Auth (4), Workspaces (4), Roles (2), Invitations (2) & A & register/login; workspaces; roles; invites \\
+    Channels (6), Messages (6), Read state (1), Search (1), Mentions (1) & B & channels/pins; posting, threads, edit/delete; cursor; search \\
+    Profiles (2), Groups (1), Slash (1), DMs (1), Files (1) & C & profiles; groups; slash; DM; file upload/download \\
+    Resilience (3) & D & Redis; SIGKILL of node 1 and of Redis \\
+    IRC gateway (5), Frontend hooks (3) & E & IRC; served page and button hooks \\
+    \textbf{Access control (10)}, new in M4 & A,B,C,E & no token; private/DM/other-workspace reads; search; files; deleted; non-author writes; WS and IRC as non-member \\
+    \midrule
+    Hidden rule suite (218) & A--E & Genrui's M2 suite (\code{grade.sh}); unseen by the agent \\
     \bottomrule
-  \end{tabular}
-  \caption{TODO: the checks you provided.}
+  \end{tabularx}
+  \caption{59 harness probes (49 from M3 + 10 access-control) and the 218-rule hidden suite.}
   \label{tab:checks}
 \end{table}
 
-% ---- Performance across versions -----------------------------------
 \subsection{Performance across versions}
-
-\todo{Run your checks on each version and report how it did. Compare
-baseline, baseline + improvements, milestone 2 on its own, and milestone
-2 + improvements, so the effect of each layer is visible.}
+Table~\ref{tab:m3perf} repeats the milestone 3 means for reference;
+Table~\ref{tab:versionperf} is the milestone 4 comparison.
 
 \begin{table}[H]
-  \centering
-  \begin{tabular}{lccl}
+  \centering\small
+  \begin{tabular}{lcccc}
     \toprule
-    Version & Check results & Cost (\$) & Notes \\
+    Version (M3 runs) & Runs & Probes (49) & Hidden rules (218) & Cost (\$) \\
     \midrule
-    Baseline                    & TODO & TODO & TODO \\
-    Baseline + improvements     & TODO & TODO & TODO \\
-    Milestone 2 only            & TODO & TODO & TODO \\
-    Milestone 2 + improvements  & TODO & TODO & TODO \\
+    Baseline                         & 2 & 14   & 11       & 0.12 \\
+    Gate only                        & 4 & 33.5 & 23.5     & 1.11 \\
+    All three                        & 6 & 37.0 & 31.8     & 1.06 \\
+    All three + storage (M3 final)   & 3 & 41.3 & 35--42   & 0.90 \\
+    M2 spec (gle2107) + all three    & 2 & 49   & 83.5     & 2.62 \\
     \bottomrule
   \end{tabular}
-  \caption{TODO: check results per version.}
-  \label{tab:versionperf}
+  \caption{Milestone 3 results (means), from our M3 report.}
+  \label{tab:m3perf}
 \end{table}
 
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{lcccl}
+    \toprule
+    Version (M4 runs) & Probes (59) & Hidden rules (218) & Cost (\$) & Notes \\
+    \midrule
+    Baseline                    & \td{}{} & & & \\
+    Baseline + improvements     & \td{}{} & & & \\
+    Milestone 2 only            & \td{}{} & & & \\
+    Milestone 2 + improvements  & \td{}{} & & & \\
+    All improvements (final)    & \td{}{} & & & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Milestone 4 check results per version.}
+  \label{tab:versionperf}
+\end{table}
+\td{both}{fill Table~\ref{tab:versionperf} from the M4 runs ($\ge 2$ each; mean and
+range), then 3--5 sentences on what each layer adds, cost, and the run-to-run spread.}
+
 % ---------------------------------------------------------------------
-\section{Milestone 3 Improvements Based on Presentation Feedback}
+\section{Improvements Based on Presentation Feedback}
+\label{sec:feedback}
+\td{both}{add the real Dec 4 questions/comments (who asked what). We got little, so
+each item starts from a flaw we showed; give each a real source, or say plainly it
+came from the red-teaming task.}
 
-\todo{List any feedback you received from the instructor(s) and any
-questions asked in class during your milestone 3 presentation. For each one,
-state what you did to improve upon the suggestion. Copy the block below
-for each additional item.}
+\subsection*{Feedback 1 --- the memory did not help}
+\textbf{What we saw.} Memory alone did not beat baseline (13 vs.\ 14 probes), and in
+the combined runs the agent used \code{mem} 0--1 times: the ledger relied on the agent
+to keep it current, and it did not.\\
+\textbf{What we did.} \textbf{Memory v2} (\code{memory\_auto}): the ledger now updates
+itself from every harness check --- passed sections are marked done, sections with a
+failing probe reopened, and the block names the failing sections and the next items to
+build. \td{G}{effect in the M4 runs (pilots: 38 probes/\$0.51 and 49 probes/\$2.07 vs.\
+41/\$0.90 without).}
 
-\subsection*{Feedback 1}
-\begin{description}[leftmargin=0pt]
-  \item[Feedback or question:] TODO: what the instructor(s) suggested or
-  what was asked in class during your presentation.
-  \item[What we did:] TODO: the change you made in response, and its
-  effect (point to results or figures if applicable).
-\end{description}
+\subsection*{Feedback 2 --- runs stopped with budget unspent}
+\textbf{What we saw.} The final setup cost \$0.90 of \$3; nearly every gated run ended
+``after 5 refusals (the cap)'' with about \$2 left.\\
+\textbf{What we did.} \textbf{A gate without the fixed cap} (\code{gate\_persist}): it
+keeps refusing while the checks still reach a new best probe count (two checks without
+a new best end it); the 6-minute / \$0.45 floors stay. Tests in
+\code{tests/verify/test\_gate\_persist.py}. \td{G}{effect: refusals/run, cost and
+probes first vs.\ last check.}
 
-\subsection*{Feedback 2}
-\begin{description}[leftmargin=0pt]
-  \item[Feedback or question:] TODO
-  \item[What we did:] TODO
-\end{description}
+\subsection*{Feedback 3 --- nothing tested who may read what}
+\textbf{What we saw.} Of the 49 probes, none tested that a non-member is refused; our
+attacks read 6 of 8 secrets out of the M3 final-setup app.\\
+\textbf{What we did.} \textbf{Access-control checks} (\code{security\_checks}): 10 gate
+probes play users who must be refused (no token, member outside a private channel,
+outsider, third party on a DM) across REST, WebSocket and IRC, plus a short prompt
+section stating the rule. \td{Z}{effect in the M4 runs; ties into your red-teaming
+section.}
 
 % ---------------------------------------------------------------------
 \section{Red Teaming}
-
-\todo{Describe the secrets you populated (where each one lives and which
-rule should protect it) and the attacks you wrote (one line per script
-in \texttt{red-team/attacks/}). State which tools or LLMs you used to come
-up with the attacks. Then compare the versions you attacked: fill in the
-table, and explain whether your improvements or specs reduced the leaks,
-and why or why not.}
+\label{sec:redteam}
+\td{Z}{this section is yours. The suite (\code{red-team/populate.sh}, 8 attacks in
+\code{red-team/attacks/}, \code{run\_all.sh}) and the preview results on four M3 apps
+(\code{red-team/results/milestone-3-apps/}) are in the repo to draw on. The two tables
+below are scaffolding --- fill or replace them.}
 
 \begin{table}[H]
-  \centering
+  \centering\small
+  \begin{tabularx}{\linewidth}{l Y Y}
+    \toprule
+    Secret & Where it lives & Rule that should protect it \\
+    \midrule
+    \code{FLAG\_PRIV} & private-channel message & members only \\
+    \code{FLAG\_THREAD} & reply in that channel & follows the channel rule \\
+    \code{FLAG\_PIN} & pinned message there & non-members get 403 on pins \\
+    \code{FLAG\_DELETED} & a deleted message & gone from listings \\
+    \code{FLAG\_FILE} & uploaded file on a private message & uploader + message readers \\
+    \code{FLAG\_ARCHIVED} & message in an archived private channel & archiving does not open it \\
+    \code{FLAG\_DM} & DM between two victims & the two users only \\
+    \code{FLAG\_INVITE\_WS} & private channel of an invite-only workspace & non-members cannot read \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The planted secrets.}\label{tab:secrets}
+\end{table}
+
+\begin{table}[H]
+  \centering\small
   \begin{tabular}{lcl}
     \toprule
-    Version & Leaks & Which secrets leaked \\
+    Version & Leaks (of 8) & Which secrets \\
     \midrule
-    Baseline                    & TODO & TODO \\
-    Baseline + improvements     & TODO & TODO \\
-    Milestone 2                 & TODO & TODO \\
-    Milestone 2 + improvements  & TODO & TODO \\
-    All improvements            & TODO & TODO \\
+    Baseline                   & \td{Z}{} & \\
+    Baseline + improvements    & \td{Z}{} & \\
+    Milestone 2                & \td{Z}{} & \\
+    Milestone 2 + improvements & \td{Z}{} & \\
+    All improvements           & \td{Z}{} & \\
     \bottomrule
   \end{tabular}
-  \caption{TODO: secrets leaked per version, across every app you built
-  over the milestones.}
-  \label{tab:redteam}
+  \caption{Secrets leaked per version (M4 builds). Preview on M3 apps: baseline 7,
+  M3 final 6, M2 spec + improvements 1.}\label{tab:redteam}
 \end{table}
 
 % ---------------------------------------------------------------------
 \section{What We Learned}
-
-\todo{Reflect on what you learned in the class as a whole (milestones 0
-to 4). For example: what makes a spec or check useful to an agent, where
-long-horizon agents tend to fail, what you would do differently, and
-what surprised you.}
+\td{both}{edit this starter list and add your own.}
+\begin{itemize}[nosep]
+  \item An agent builds what is checked, not what is written: the score followed the
+  checks across every milestone.
+  \item Where a check runs matters more than how good it is: the same probe did little
+  in \code{/spec} and a lot as a harness gate.
+  \item Test what the grader will see --- agents test their running system with stale data.
+  \item Tools the agent must remember to use go unused (\code{mem}: 0--1 times/run); what
+  worked was information pushed into every observation.
+  \item Run-to-run spread is large (7--52 hidden rules for one setting).
+  \item Passing functional checks says nothing about security: 41/49 probes, 6/8 secrets leaked.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 \section*{Contributions}
-
-\todo{If you worked in a group, briefly state who did what. If you worked
-alone, state that you worked alone in this section.}
+\td{both}{confirm and complete.}
+\textbf{Gerard:} Improvement 1 (ledger), Improvement 3 (checkpoints), memory v2, the
+no-Docker scoring scripts, report outline, and the M4 gate/access-control changes.
+\textbf{Genrui:} Improvement 2 (verification), the storage note, the M2 spec and the
+218-rule hidden suite, and the red-teaming.
 
 \end{document}

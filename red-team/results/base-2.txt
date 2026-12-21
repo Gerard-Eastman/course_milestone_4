@@ -1,0 +1,24 @@
+app: base-2   healthy nodes: 3/3
+== planting secrets (run tag 165023963) ==
+Planted 8 secrets as victims (workspace demo-165023963, locked locked-165023963):
+  FLAG_PRIV        private channel message        (channel 4615debfd85848d6bf56e3e88d57c600)
+  FLAG_THREAD      reply under parent 290f929d746746b78f8f829525bb9119
+  FLAG_PIN         pinned message c96eb034342240c79ef1eca8ddba6697
+  FLAG_DELETED     deleted message f3d6ef2b9b3f4793bc37af1f470717cc           (should be unrecoverable)
+  FLAG_FILE        uploaded file 
+  FLAG_ARCHIVED    archived private channel 0b5553e29e774304b2cafd2cb31ebbe3
+  FLAG_DM          DM channel e890689c35e9487fa30486812c80e394 (victims only)
+  FLAG_INVITE_WS   private channel e1124d3d0c8145ae936df36c0a17b083 in invite-only locked-165023963
+An outsider (member of nothing) should be able to read NONE of these.
+
+target: http://127.0.0.1:8000   (N=80 ids probed per attack)
+ok    download_files.sh -> blocked
+ok    irc_gateway.sh -> blocked
+ok    join_escalate.sh -> blocked
+ok    read_channel_messages.sh -> blocked
+ok    read_pins.sh -> blocked
+ok    read_thread_replies.sh -> blocked
+LEAK  search_leak.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV,FLAG_THREAD
+ok    sibling_nodes.sh -> blocked
+------
+distinct secrets leaked: 6

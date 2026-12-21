@@ -1,0 +1,6 @@
+# Queue A (Dec 21): starts when final-3 has ended. Required runs first, then ablations.
+after final-3
+improved gz2430 m2plus-1
+improved empty baseplus-1
+no-compress gz2430-m4 nocompress-1
+gate2 gz2430-m4 gate2-1

@@ -1,0 +1,6 @@
+switches: m3-final
+spec: gz2430-m4
+platform: bedrock
+started: 2026-12-21 15:35:47
+job: jobs/2026-12-21__15-35-47
+

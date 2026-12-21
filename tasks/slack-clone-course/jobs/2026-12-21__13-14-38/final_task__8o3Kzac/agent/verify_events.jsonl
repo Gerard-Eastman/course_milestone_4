@@ -1,0 +1,16 @@
+{"event": "alarm", "step": 9, "elapsed": 57, "cost": 0.0381, "n_pass": 4, "n_fail": 5, "n_skip": 7, "regressions": []}
+{"event": "alarm", "step": 18, "elapsed": 102, "cost": 0.0958, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 30, "elapsed": 151, "cost": 0.1894, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 42, "elapsed": 210, "cost": 0.3074, "number": 1, "n_pass": 38, "n_fail": 14, "n_skip": 7, "fails": ["users.get", "users.patch_me", "groups.crud", "slash", "dms", "files", "ws.fanout", "ws.event_kinds", "ws.resume", "ui.testids", "ui.button_roles", "irc.listening", "acl.dm_read", "acl.files"]}
+{"event": "alarm", "step": 55, "elapsed": 259, "cost": 0.454, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 65, "elapsed": 309, "cost": 0.5873, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 67, "elapsed": 334, "cost": 0.6124, "number": 2, "n_pass": 44, "n_fail": 8, "n_skip": 5, "fails": ["users.patch_me", "groups.crud", "slash", "ws.fanout", "ws.event_kinds", "ui.testids", "ui.button_roles", "irc.listening"]}
+{"event": "alarm", "step": 75, "elapsed": 380, "cost": 0.7236, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 81, "elapsed": 432, "cost": 0.8142, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 84, "elapsed": 477, "cost": 0.8612, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 88, "elapsed": 509, "cost": 0.9245, "number": 3, "n_pass": 54, "n_fail": 3, "n_skip": 0, "fails": ["slash", "irc.bridge", "ui.testids"]}
+{"event": "alarm", "step": 100, "elapsed": 555, "cost": 1.1285, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 106, "elapsed": 598, "cost": 1.2342, "number": 4, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "live_check", "step": 123, "elapsed": 651, "cost": 1.5444, "number": 5, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "gate", "step": 128, "elapsed": 671, "cost": 1.6373, "gate": 1, "fingerprint": "0924b7112e5644eb", "seconds": 10.2, "n_pass": 59, "n_fail": 0, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 10570, "best_before": -1, "refused": false, "fails": []}
+{"event": "submit_accepted", "step": 128, "elapsed": 671, "cost": 1.6373, "how": "checked: 59 passed, 0 failed", "refusals": 0}

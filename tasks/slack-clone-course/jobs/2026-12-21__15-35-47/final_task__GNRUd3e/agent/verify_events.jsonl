@@ -1,0 +1,15 @@
+{"event": "alarm", "step": 8, "elapsed": 120, "cost": 0.0661, "n_pass": 7, "n_fail": 9, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 20, "elapsed": 172, "cost": 0.1601, "n_pass": 10, "n_fail": 6, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 29, "elapsed": 221, "cost": 0.2665, "n_pass": 13, "n_fail": 3, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 46, "elapsed": 280, "cost": 0.5225, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 58, "elapsed": 328, "cost": 0.7613, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 68, "elapsed": 373, "cost": 0.9945, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 73, "elapsed": 429, "cost": 1.1186, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 81, "elapsed": 481, "cost": 1.3301, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 88, "elapsed": 530, "cost": 1.5304, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 97, "elapsed": 576, "cost": 1.8157, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "audit", "step": 101, "elapsed": 588, "cost": 1.9508, "running": true, "n_pass": 44, "n_fail": 3, "n_skip": 0, "fails": ["roles.patch", "ws.invite_only", "invitations.manage"]}
+{"event": "alarm", "step": 106, "elapsed": 628, "cost": 2.1338, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 114, "elapsed": 676, "cost": 2.4443, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 121, "elapsed": 721, "cost": 2.7264, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 128, "elapsed": 767, "cost": 3.0154, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}

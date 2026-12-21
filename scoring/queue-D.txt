@@ -1,0 +1,2 @@
+# Queue D (Dec 21): final setup, run 6 (compaction that keeps what the agent read from /spec).
+improved gz2430-m4 final-6

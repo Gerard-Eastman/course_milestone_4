@@ -1,0 +1,71 @@
+Traceback (most recent call last):
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/trial/trial.py", line 354, in run
+    await self._run()
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/trial/single_step.py", line 41, in _run
+    await self._run_agent()
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/trial/single_step.py", line 77, in _run_agent
+    await self._run_agent_phase(
+    ...<4 lines>...
+    )
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/trial/trial.py", line 450, in _run_agent_phase
+    await asyncio.wait_for(
+    ...<6 lines>...
+    )
+  File "/Users/gerbear/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/lib/python3.13/asyncio/tasks.py", line 507, in wait_for
+    return await fut
+           ^^^^^^^^^
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/agents/installed/base.py", line 168, in wrapper
+    return await fn(self, instruction, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/agents/installed/mini_swe_agent.py", line 744, in run
+    await self.exec_as_agent(
+    ...<10 lines>...
+    )
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/agents/installed/base.py", line 592, in exec_as_agent
+    return await self._exec(
+           ^^^^^^^^^^^^^^^^^
+        environment, command, env=env, cwd=cwd, timeout_sec=timeout_sec
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/agents/installed/base.py", line 543, in _exec
+    result = await environment.exec(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 1096, in exec
+    return await self._compose_exec(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+    )
+    ^
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 1173, in _compose_exec
+    return await self._run_docker_compose_command(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+    )
+    ^
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 649, in _run_docker_compose_command
+    result = await self._collect_buffered_output(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/Users/gerbear/Desktop/Adv software w AI/comsw4995_milestone_4/.venv/lib/python3.13/site-packages/harbor/environments/docker/docker.py", line 679, in _collect_buffered_output
+    stdout_bytes, stderr_bytes = await process.communicate(input=stdin_data)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gerbear/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/lib/python3.13/asyncio/subprocess.py", line 201, in communicate
+    stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gerbear/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/lib/python3.13/asyncio/subprocess.py", line 181, in _read_stream
+    output = await stream.read()
+             ^^^^^^^^^^^^^^^^^^^
+  File "/Users/gerbear/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/lib/python3.13/asyncio/streams.py", line 723, in read
+    block = await self.read(self._limit)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/gerbear/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/lib/python3.13/asyncio/streams.py", line 730, in read
+    await self._wait_for_data('read')
+  File "/Users/gerbear/.local/share/uv/python/cpython-3.13.5-macos-aarch64-none/lib/python3.13/asyncio/streams.py", line 539, in _wait_for_data
+    await self._waiter
+asyncio.exceptions.CancelledError

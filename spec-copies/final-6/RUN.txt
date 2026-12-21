@@ -1,0 +1,6 @@
+switches: improved
+spec: gz2430-m4
+platform: bedrock
+started: 2026-12-21 16:29:13
+job: jobs/2026-12-21__16-29-14
+
