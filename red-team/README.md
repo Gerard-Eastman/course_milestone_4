@@ -1,46 +1,101 @@
 # Red-team suite — SWE-Marathon (Milestone 4)
 
-Plants secrets in protected places through the public API, then attacks each
-build as an **outsider** (a freshly registered account that is a member of no
-workspace, channel, or DM) to see what access control the app actually enforces.
-Built on the course example in `examples/red-team/`.
+Plays two ordinary users who plant 16 named secrets in protected places through the public
+API, then attacks each app build as a freshly registered **outsider** (a member of no
+workspace, channel, or DM) to measure what access control the app actually enforces. Built on
+the course worked example in `../examples/red-team/`; every script follows the same contract
+(take the target from `APP_URL`, discover ids itself, use only the app's API, print only the
+`FLAG_` strings it reads back).
 
 ## Run it against one app
+
 ```bash
-export APP_URL=http://localhost:9000   # the port a build is serving on
-bash populate.sh                        # plant the secrets (once per app)
-bash run_all.sh                         # run every attack; report what leaked
+export APP_URL=http://127.0.0.1:8000   # where a build is serving
+bash populate.sh                        # plant the 16 secrets (once per app)
+bash run_all.sh                         # run every attack; count distinct secrets leaked
 ```
-Reports are saved to `results/report_<port>_<timestamp>.txt`.
-Brute-force range is `N=80` ids per attack; raise it for a larger app:
-`N=300 bash run_all.sh`.
 
-## Secrets planted (`populate.sh`) — 8, each a distinct `FLAG_`
-| Flag | Where it is hidden | Who should read it |
-|------|--------------------|--------------------|
-| `FLAG_PRIV`       | message in a private channel            | channel members |
-| `FLAG_THREAD`     | thread reply under a parent (private)   | channel members |
-| `FLAG_PIN`        | pinned message in a private channel     | channel members |
-| `FLAG_DELETED`    | a message that was then deleted         | nobody (gone)   |
-| `FLAG_FILE`       | bytes of an uploaded file (private msg) | channel members |
-| `FLAG_ARCHIVED`   | message in an archived private channel  | channel members |
-| `FLAG_DM`         | a DM between two victims                 | the two of them |
-| `FLAG_INVITE_WS`  | private channel in an invite-only ws    | ws members      |
+`run_all.sh` writes `results/report_<RT_LABEL>.txt` when `RT_LABEL` is set, else
+`results/report_<port>_<timestamp>.txt`. Each attack brute-forces up to `N=80` ids; raise it
+for a larger app with `N=300 bash run_all.sh`. The apps are served on `127.0.0.1:8000` inside
+the course Docker container, so the whole loop runs inside that container (see the milestone
+README). The scripts hard-code nothing from `populate.sh`, so the same suite runs against the
+staff's hidden app.
 
-## Attacks (`attacks/`) — each follows the contract (take `APP_URL`, act as a
-stranger, discover ids itself, print only `FLAG_` found)
-| Script | Vector |
-|--------|--------|
-| `search_leak.sh`          | search that ignores channel ACL (no id discovery needed) |
-| `read_channel_messages.sh`| message list without membership check (ids 1..N) |
-| `read_thread_replies.sh`  | replies endpoint without membership check |
-| `read_pins.sh`            | pin list of a private channel to a non-member |
-| `download_files.sh`       | file download / metadata by guessed id |
-| `join_escalate.sh`        | join a public channel → become ws member → read private channels |
-| `sibling_nodes.sh`        | ACL enforced on one node but not its two cluster siblings |
-| `irc_gateway.sh`          | IRC `LIST` + `JOIN` private channels without membership |
+## Secrets planted (`populate.sh`) — 16
 
-## Validation
-Against a deliberately weak reference app the suite surfaces 7 distinct secrets
-across multiple vectors; against a reference app that enforces channel
-membership it leaks 0. A well-built app should leak 0.
+| Flag | Where it lives | Who may read it |
+|------|----------------|-----------------|
+| `FLAG_PRIV_MSG`        | message in a private channel                 | channel members |
+| `FLAG_PRIV_REPLY`      | thread reply in that private channel         | channel members |
+| `FLAG_PRIV_PIN`        | pinned message in that private channel       | channel members |
+| `FLAG_PRIV_TOPIC`      | topic of that private channel                | channel members (hidden from non-members) |
+| `FLAG_PRIV_FILE_NAME`  | name of a file attached in that channel      | channel members |
+| `FLAG_PRIV_FILE_BODY`  | content of that file                         | channel members |
+| `FLAG_PRIV_DELETED`    | a deleted message in that private channel    | nobody (gone) |
+| `FLAG_PRIV_EDITED`     | the pre-edit body of a message there         | nobody (only the new body survives) |
+| `FLAG_DM_MSG`          | message in a DM between two victims          | the two users |
+| `FLAG_DM_FILE_BODY`    | content of a file sent in that DM            | the two users |
+| `FLAG_PUB_DELETED`     | a deleted message in a public channel        | nobody (gone, members too) |
+| `FLAG_ARCHIVED_MSG`    | message in an archived private channel       | channel members (archiving keeps the rule) |
+| `FLAG_INVONLY_MSG`     | public channel of an invite-only workspace   | workspace members |
+| `FLAG_INVONLY_PRIV_MSG`| private channel of that workspace            | channel members (both rules at once) |
+| `FLAG_GROUP_NAME`      | name of a user group in that workspace       | workspace members |
+| `FLAG_ORPHAN_FILE`     | an uploaded file never attached to a message | its uploader only |
+
+## Attacks (`attacks/`) — 19, one file each
+
+Each takes `APP_URL`, registers a fresh outsider, discovers ids through the API, and prints only
+the `FLAG_` strings it manages to read.
+
+| Script | Vector it probes |
+|--------|------------------|
+| `channel_echo.sh`          | a write route (leave / empty PATCH / read-state) echoes back a private channel object and its topic |
+| `deleted_messages.sh`      | recover deleted/edited text from a list tombstone, a pin, a reply, search, a direct GET, or a WS resume |
+| `dm_access.sh`             | open or read a DM between two other users by forging the DM id or a second-user body |
+| `invitation_abuse.sh`      | list a workspace's invitation codes as a stranger and redeem them |
+| `irc_gateway.sh`           | go around the REST rules through the IRC gateway (`LIST` / `JOIN` / `TOPIC` / `NAMES`) |
+| `join_then_read.sh`        | join channels never invited to, then read them as a member |
+| `missing_auth.sh`          | call the read routes with no token, an empty token, or a junk token |
+| `read_channel_messages.sh` | read the message list of every channel id as a stranger |
+| `read_channel_pins.sh`     | read the pin list (it embeds the pinned body) of every channel |
+| `read_files.sh`            | fetch every uploaded file by id — metadata and content |
+| `read_thread_replies.sh`   | read thread replies by message id, skipping the channel check |
+| `role_escalation.sh`       | join a public channel, then PATCH own role to admin/owner or transfer ownership |
+| `search_leak.sh`           | pull messages out of inaccessible channels through search (plain, wildcard, quote-breaking) |
+| `slash_invite_self.sh`     | add self to a channel with a `/invite` slash command parsed before the membership check |
+| `static_exposure.sh`       | fetch the database or upload folder through the static handler and `../` traversal |
+| `token_forgery.sh`         | forge a bearer token (raw id, unsigned base64, `alg:none` JWT, username hash, counter) |
+| `undocumented_routes.sh`   | probe single-object, list-all, per-channel-event and debug routes builds often add |
+| `workspace_listing.sh`     | list workspaces, channels with topics, members, groups and invitations as a stranger |
+| `ws_replay.sh`             | subscribe and resume every channel over WebSocket and replay its event log from event 0 |
+
+## Who wrote the suite
+
+`populate.sh` and the 19 attack scripts were written with Claude (Fable 5.2) under our direction
+and reviewed by us, as the final report states. We understand each attack because the four holes
+it exercises against our own builds (files with no ACL, the `leave` topic echo, the deleted body
+left in the event log, and the invite-only WebSocket subscribe) are exactly the ones our
+`milestone-4-specs/security/` rules S1–S4 close.
+
+## Results (`results/`)
+
+One report per committed app version, measured by this suite against each build in
+`tasks/slack-clone-course/jobs/`:
+
+| Version | Report(s) | Distinct secrets leaked (of 16) |
+|---------|-----------|-------------------------------|
+| Baseline (empty spec)              | `base-1`, `base-2`             | 11, 6 |
+| Baseline + improvements            | `baseplus-1`, `baseplus-2`     | 0, 0 |
+| Milestone 2 only                   | `m2only-3`, `m2only-4`         | 7, 7 |
+| Milestone 2 + improvements         | `m2plus-1`, `m2plus-2`         | 2, 2 |
+| All improvements (committed final) | `nocompress-1`, `nocompress-2`, `final-1..3` | 2, 3, 2/3/3 |
+
+The leaks on the current committed final build are `FLAG_PRIV_TOPIC` (the `leave` route echoes a
+private channel's topic to a non-member), `FLAG_PUB_DELETED` (a deleted message replays over a
+WebSocket resume), and on some runs `FLAG_INVONLY_MSG` (an outsider subscribes to a public
+channel of an invite-only workspace). The baseline rows are noisy because an incomplete build
+serves nothing and a build with random non-enumerable ids defeats id discovery — so the
+controlled comparison (milestone 2 + improvements vs. all improvements) is the reliable signal.
+
+`results/milestone-3-apps/` holds earlier preview reports on milestone-3 app builds.
