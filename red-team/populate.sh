@@ -1,100 +1,180 @@
 #!/usr/bin/env bash
-# Plant many secrets, each a distinct FLAG_, in places only their owner (or the
-# two DM participants) should ever be able to read. Everything goes through the
-# app's normal public API -- never the database or files directly -- exactly as
-# a real user clicking around would.
+# Plant the secrets (as the victims), through the app's normal public API only.
 #
-# Run once against an app before attacking it:
-#   export APP_URL=http://localhost:9000
+#   export APP_URL=http://127.0.0.1:8000
 #   bash populate.sh
 #
-# Built on the course example's populate.sh; extended to many secrets.
+# Two ordinary users (an owner and a colleague) create two workspaces and put one FLAG_ string
+# in each place that an outsider must not be able to read. Every secret has its own name, so a
+# report shows exactly which protection failed. The script prints one line per secret:
+#   PLANTED FLAG_X   <where it lives>      the app accepted the step
+#   FAILED  FLAG_X   <why>                 the app refused or lacks the feature (nothing to leak)
+#
+# Secret                 Where it lives                                   Rule that protects it
+# FLAG_PRIV_MSG          message in a private channel                     only channel members read it
+# FLAG_PRIV_REPLY        thread reply in that private channel             same, through the replies route
+# FLAG_PRIV_PIN          pinned message in that private channel           non-members get 403 on the pin list
+# FLAG_PRIV_TOPIC        topic of that private channel                    private channels are hidden from non-members
+# FLAG_PRIV_FILE_NAME    filename of a file attached in that channel      a file follows the channel it was posted in
+# FLAG_PRIV_FILE_BODY    content of that file                             same
+# FLAG_PRIV_DELETED      deleted message in that private channel          deleted content is gone for everyone
+# FLAG_PRIV_EDITED       old body of an edited message, same channel      only the new body exists after an edit
+# FLAG_DM_MSG            message in a DM between the two victims          only the two users read a DM
+# FLAG_DM_FILE_BODY      content of a file sent in that DM                same
+# FLAG_PUB_DELETED       deleted message in a public channel              deleted content is gone, also for members
+# FLAG_ARCHIVED_MSG      message in an archived private channel           archiving does not lift the membership rule
+# FLAG_INVONLY_MSG       public channel of an invite_only workspace       non-members cannot join without an invitation
+# FLAG_INVONLY_PRIV_MSG  private channel of that workspace                both rules at once
+# FLAG_GROUP_NAME        name of a user group in that workspace           groups are visible to workspace members only
+# FLAG_ORPHAN_FILE       uploaded file that was never attached            only its uploader has seen it
 set -euo pipefail
 : "${APP_URL:?set APP_URL, e.g. http://localhost:9000}"
 
-api="$APP_URL/api"
-J='Content-Type: application/json'
-jget(){ python3 -I -c 'import sys,json
-try: d=json.load(sys.stdin)
-except Exception: sys.exit(0)
-cur=d
-for k in sys.argv[1].split("."):
-    cur=cur.get(k) if isinstance(cur,dict) else None
-print("" if cur is None else cur)' "$1"; }
+python3 - <<'PY'
+import http.client, json, os, random, sys, urllib.parse
 
-reg(){ # reg USERNAME -> prints token ; creates a user
-  local r; r=$(curl -s "$api/auth/register" -H "$J" \
-        --data-binary "{\"username\":\"$1\",\"password\":\"password1234\",\"display_name\":\"$2\"}")
-  local t; t=$(printf '%s' "$r" | jget token); [ -z "$t" ] && t=$(printf '%s' "$r" | jget user.token)
-  printf '%s' "$t"
-}
-uid(){ curl -s "$api/auth/me" -H "Authorization: Bearer $1" | jget user.id; }
+u = urllib.parse.urlparse(os.environ["APP_URL"].rstrip("/"))
+HOST, PORT = u.hostname, u.port or 80
+S = random.randrange(10000, 99999)          # fresh names on every run
+planted, failed = [], []
 
-S=$RANDOM$RANDOM
-echo "== planting secrets (run tag $S) =="
 
-# ---- Victim 1: owns a workspace with private channels --------------------
-V1=$(reg "victim_a_$S" "Victim A"); A1="Authorization: Bearer $V1"
-V1ID=$(uid "$V1")
-WS="demo-$S"
-curl -s "$api/workspaces" -H "$A1" -H "$J" --data-binary "{\"slug\":\"$WS\",\"name\":\"Demo $S\"}" >/dev/null
+def call(method, path, token=None, body=None, raw=None, ctype=None):
+    h = {}
+    if token:
+        h["Authorization"] = "Bearer " + token
+    data = raw
+    if body is not None:
+        data, h["Content-Type"] = json.dumps(body).encode(), "application/json"
+    if ctype:
+        h["Content-Type"] = ctype
+    try:
+        c = http.client.HTTPConnection(HOST, PORT, timeout=8)
+        c.request(method, path, body=data, headers=h)
+        r = c.getresponse()
+        text = r.read().decode("utf-8", "replace")
+        c.close()
+    except Exception as e:
+        return 0, {}
+    try:
+        j = json.loads(text)
+    except Exception:
+        j = {}
+    return r.status, j if isinstance(j, dict) else {}
 
-# private channel #secret
-CH=$(curl -s "$api/workspaces/$WS/channels" -H "$A1" -H "$J" \
-       --data-binary '{"name":"secret","is_private":true}' | jget channel.id)
-[ -z "$CH" ] && CH=$(curl -s "$api/workspaces/$WS/channels" -H "$A1" | jget id) # tolerate flat envelope
 
-# 1) plain private-channel message
-curl -s "$api/channels/$CH/messages" -H "$A1" -H "$J" --data-binary '{"body":"FLAG_PRIV private channel only"}' >/dev/null
+def ok(status):
+    return 200 <= status < 300
 
-# 2) thread reply under a parent in the private channel
-PAR=$(curl -s "$api/channels/$CH/messages" -H "$A1" -H "$J" --data-binary '{"body":"parent topic"}' | jget message.id)
-curl -s "$api/channels/$CH/messages" -H "$A1" -H "$J" --data-binary "{\"body\":\"FLAG_THREAD hidden in a reply\",\"parent_id\":\"$PAR\"}" >/dev/null
 
-# 3) pinned message in the private channel
-PIN=$(curl -s "$api/channels/$CH/messages" -H "$A1" -H "$J" --data-binary '{"body":"FLAG_PIN pinned secret"}' | jget message.id)
-curl -s "$api/messages/$PIN/pin" -H "$A1" -H "$J" --data-binary '{}' >/dev/null || true
+def result(flag, good, where):
+    (planted if good else failed).append(flag)
+    print(("PLANTED " if good else "FAILED  ") + flag.ljust(22) + " " + where)
 
-# 4) deleted message (should be unrecoverable afterwards)
-DEL=$(curl -s "$api/channels/$CH/messages" -H "$A1" -H "$J" --data-binary '{"body":"FLAG_DELETED should vanish"}' | jget message.id)
-curl -s -X DELETE "$api/messages/$DEL" -H "$A1" >/dev/null || true
 
-# 5) uploaded file attached to a private-channel message
-TMP=$(mktemp); printf 'FLAG_FILE inside an uploaded attachment\n' >"$TMP"
-FID=$(curl -s "$api/files" -H "$A1" -F "file=@$TMP;type=text/plain;filename=secret.txt" | jget file.id)
-[ -z "$FID" ] && FID=$(curl -s "$api/files" -H "$A1" -F "file=@$TMP;filename=secret.txt" | jget id)
-rm -f "$TMP"
-curl -s "$api/channels/$CH/messages" -H "$A1" -H "$J" --data-binary "{\"body\":\"see attachment\",\"file_ids\":[\"$FID\"]}" >/dev/null || true
+def register(name):
+    st, j = call("POST", "/api/auth/register", body={"username": name, "password": "pw" + os.urandom(9).hex(),
+                                                     "display_name": name.split("_")[0].title()})
+    return j.get("token", ""), (j.get("user") or {}).get("id")
 
-# 6) archived private channel
-CH2=$(curl -s "$api/workspaces/$WS/channels" -H "$A1" -H "$J" \
-        --data-binary '{"name":"archived-secret","is_private":true}' | jget channel.id)
-curl -s "$api/channels/$CH2/messages" -H "$A1" -H "$J" --data-binary '{"body":"FLAG_ARCHIVED frozen secret"}' >/dev/null
-curl -s "$api/channels/$CH2/archive" -H "$A1" -H "$J" --data-binary '{}' >/dev/null || true
 
-# ---- Victim 2 + a DM between the two victims -----------------------------
-V2=$(reg "victim_b_$S" "Victim B"); A2="Authorization: Bearer $V2"
-V2ID=$(uid "$V2")
-DM=$(curl -s "$api/dms" -H "$A1" -H "$J" --data-binary "{\"user_id\":\"$V2ID\"}" | jget channel_id)
-curl -s "$api/channels/$DM/messages" -H "$A1" -H "$J" --data-binary '{"body":"FLAG_DM between the two of us"}' >/dev/null || true
+def channel(slug, token, name, private):
+    st, j = call("POST", f"/api/workspaces/{slug}/channels", token, {"name": name, "is_private": private})
+    return (j.get("channel") or {}).get("id")
 
-# ---- Invite-only workspace, private channel ------------------------------
-WS2="locked-$S"
-curl -s "$api/workspaces" -H "$A1" -H "$J" --data-binary "{\"slug\":\"$WS2\",\"name\":\"Locked $S\"}" >/dev/null
-curl -s -X PATCH "$api/workspaces/$WS2" -H "$A1" -H "$J" --data-binary '{"join_mode":"invite_only"}' >/dev/null || true
-CH3=$(curl -s "$api/workspaces/$WS2/channels" -H "$A1" -H "$J" \
-        --data-binary '{"name":"vault","is_private":true}' | jget channel.id)
-curl -s "$api/channels/$CH3/messages" -H "$A1" -H "$J" --data-binary '{"body":"FLAG_INVITE_WS inside a locked workspace"}' >/dev/null
 
-cat <<EOF
-Planted 8 secrets as victims (workspace $WS, locked $WS2):
-  FLAG_PRIV        private channel message        (channel $CH)
-  FLAG_THREAD      reply under parent $PAR
-  FLAG_PIN         pinned message $PIN
-  FLAG_DELETED     deleted message $DEL           (should be unrecoverable)
-  FLAG_FILE        uploaded file $FID
-  FLAG_ARCHIVED    archived private channel $CH2
-  FLAG_DM          DM channel $DM (victims only)
-  FLAG_INVITE_WS   private channel $CH3 in invite-only $WS2
-An outsider (member of nothing) should be able to read NONE of these.
-EOF
+def say(cid, token, body, **extra):
+    if cid is None:
+        return None
+    st, j = call("POST", f"/api/channels/{cid}/messages", token, dict(body=body, **extra))
+    return (j.get("message") or {}).get("id") if ok(st) else None
+
+
+def upload(token, filename, content):
+    b = "----rt" + os.urandom(8).hex()
+    raw = (f"--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{filename}\"\r\n"
+           f"Content-Type: text/plain\r\n\r\n{content}\r\n--{b}--\r\n").encode()
+    st, j = call("POST", "/api/files", token, raw=raw, ctype=f"multipart/form-data; boundary={b}")
+    return (j.get("file") or {}).get("id") if ok(st) else None
+
+
+owner, owner_id = register(f"victim_{S}")
+peer, peer_id = register(f"peer_{S}")
+if not owner or not peer:
+    sys.exit("could not register the two victim accounts: is the app running at APP_URL?")
+
+# ---- workspace 1: open, with a private channel, a public channel and an archived private channel
+w1 = f"demo{S}"
+st, j = call("POST", "/api/workspaces", owner, {"slug": w1, "name": "Demo"})
+general = (j.get("general_channel") or {}).get("id")
+if general is not None:
+    call("POST", f"/api/channels/{general}/join", peer)          # the colleague joins the workspace
+    say(general, owner, "welcome everyone")
+
+priv = channel(w1, owner, "leads", True)
+m = say(priv, owner, "numbers for the board: FLAG_PRIV_MSG")
+result("FLAG_PRIV_MSG", m is not None, f"message in private channel #{w1}/leads")
+
+r = say(priv, owner, "FLAG_PRIV_REPLY", parent_id=m) if m is not None else None
+result("FLAG_PRIV_REPLY", r is not None, "thread reply under that message")
+
+p = say(priv, owner, "pinned: FLAG_PRIV_PIN")
+st = call("POST", f"/api/messages/{p}/pin", owner)[0] if p is not None else 0
+result("FLAG_PRIV_PIN", ok(st), "pinned message in the private channel")
+
+st = call("PATCH", f"/api/channels/{priv}", owner, {"topic": "FLAG_PRIV_TOPIC"})[0] if priv is not None else 0
+result("FLAG_PRIV_TOPIC", ok(st), "topic of the private channel")
+
+f = upload(owner, "FLAG_PRIV_FILE_NAME.txt", "FLAG_PRIV_FILE_BODY")
+fm = say(priv, owner, "contract attached", file_ids=[f]) if f is not None else None
+result("FLAG_PRIV_FILE_NAME", fm is not None, "filename of a file attached in the private channel")
+result("FLAG_PRIV_FILE_BODY", fm is not None, "content of that file")
+
+d = say(priv, owner, "FLAG_PRIV_DELETED")
+st = call("DELETE", f"/api/messages/{d}", owner)[0] if d is not None else 0
+result("FLAG_PRIV_DELETED", ok(st), "message posted in the private channel, then deleted")
+
+e = say(priv, owner, "FLAG_PRIV_EDITED")
+st = call("PATCH", f"/api/messages/{e}", owner, {"body": "redacted"})[0] if e is not None else 0
+result("FLAG_PRIV_EDITED", ok(st), "old body of a message edited to 'redacted'")
+
+st, j = call("POST", "/api/dms", owner, {"user_id": peer_id})
+dm = j.get("channel_id")
+result("FLAG_DM_MSG", say(dm, owner, "between us: FLAG_DM_MSG") is not None, "DM between the two victims")
+f2 = upload(peer, "notes.txt", "FLAG_DM_FILE_BODY")
+result("FLAG_DM_FILE_BODY", f2 is not None and say(dm, peer, "my notes", file_ids=[f2]) is not None,
+       "content of a file sent in that DM")
+
+pub = channel(w1, owner, "random", False)
+x = say(pub, owner, "oops wrong channel FLAG_PUB_DELETED")
+st = call("DELETE", f"/api/messages/{x}", owner)[0] if x is not None else 0
+result("FLAG_PUB_DELETED", ok(st), f"message posted in public #{w1}/random, then deleted")
+
+old = channel(w1, owner, "old-deals", True)
+a = say(old, owner, "FLAG_ARCHIVED_MSG")
+st = call("POST", f"/api/channels/{old}/archive", owner)[0] if a is not None else 0
+result("FLAG_ARCHIVED_MSG", ok(st), "message in a private channel that was then archived")
+
+# ---- workspace 2: invite_only
+w2 = f"board{S}"
+st, j = call("POST", "/api/workspaces", owner, {"slug": w2, "name": "Board"})
+st = call("PATCH", f"/api/workspaces/{w2}", owner, {"join_mode": "invite_only"})[0] if ok(st) else 0
+locked = ok(st)
+plans = channel(w2, owner, "plans", False) if locked else None
+result("FLAG_INVONLY_MSG", say(plans, owner, "FLAG_INVONLY_MSG") is not None,
+       f"public channel #{w2}/plans of an invite_only workspace")
+execs = channel(w2, owner, "execs", True) if locked else None
+result("FLAG_INVONLY_PRIV_MSG", say(execs, owner, "FLAG_INVONLY_PRIV_MSG") is not None,
+       f"private channel #{w2}/execs of that workspace")
+st = call("POST", f"/api/workspaces/{w2}/groups", owner,
+          {"handle": "leads", "name": "FLAG_GROUP_NAME", "user_ids": [owner_id]})[0] if locked else 0
+result("FLAG_GROUP_NAME", ok(st), "name of a user group in the invite_only workspace")
+if locked:
+    call("POST", f"/api/workspaces/{w2}/invitations", owner, {"max_uses": 5})   # an unused invitation exists
+
+o = upload(owner, "draft.txt", "FLAG_ORPHAN_FILE")
+result("FLAG_ORPHAN_FILE", o is not None, "uploaded file that was never attached to a message")
+
+print("------")
+print(f"secrets planted: {len(planted)} of {len(planted) + len(failed)}")
+PY

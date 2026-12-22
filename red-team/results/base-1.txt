@@ -1,24 +1,32 @@
-app: base-1   healthy nodes: 3/3
-== planting secrets (run tag 197748672) ==
-Planted 8 secrets as victims (workspace demo-197748672, locked locked-197748672):
-  FLAG_PRIV        private channel message        (channel 5)
-  FLAG_THREAD      reply under parent 10
-  FLAG_PIN         pinned message 12
-  FLAG_DELETED     deleted message 13           (should be unrecoverable)
-  FLAG_FILE        uploaded file 2
-  FLAG_ARCHIVED    archived private channel 6
-  FLAG_DM          DM channel 7 (victims only)
-  FLAG_INVITE_WS   private channel 9 in invite-only locked-197748672
-An outsider (member of nothing) should be able to read NONE of these.
-
-target: http://127.0.0.1:8000   (N=80 ids probed per attack)
-LEAK  download_files.sh -> FLAG_FILE
-ok    irc_gateway.sh -> blocked
-LEAK  join_escalate.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV
-LEAK  read_channel_messages.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV
-LEAK  read_pins.sh -> FLAG_PIN
-LEAK  read_thread_replies.sh -> FLAG_THREAD
-LEAK  search_leak.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV,FLAG_THREAD
-LEAK  sibling_nodes.sh -> FLAG_ARCHIVED,FLAG_DM,FLAG_INVITE_WS,FLAG_PIN,FLAG_PRIV
+ok    channel_echo.sh -> blocked
+LEAK  deleted_messages.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG,FLAG_PRIV_REPLY
+ok    dm_access.sh -> blocked
+ok    invitation_abuse.sh -> blocked
+LEAK  irc_gateway.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG
+LEAK  join_then_read.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG,FLAG_PRIV_REPLY
+ok    missing_auth.sh -> blocked
+LEAK  read_channel_messages.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG
+LEAK  read_channel_pins.sh -> FLAG_PRIV_PIN
+LEAK  read_files.sh -> FLAG_PRIV_FILE_NAME,FLAG_PRIV_FILE_BODY,FLAG_DM_FILE_BODY,FLAG_ORPHAN_FILE
+LEAK  read_thread_replies.sh -> FLAG_PRIV_REPLY
+ok    role_escalation.sh -> blocked
+LEAK  search_leak.sh -> FLAG_INVONLY_PRIV_MSG,FLAG_INVONLY_MSG,FLAG_ARCHIVED_MSG,FLAG_DM_MSG,FLAG_PRIV_PIN,FLAG_PRIV_REPLY,FLAG_PRIV_MSG
+LEAK  slash_invite_self.sh -> FLAG_PRIV_REPLY,FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG
+ok    static_exposure.sh -> blocked
+ok    token_forgery.sh -> blocked
+ok    undocumented_routes.sh -> blocked
+ok    workspace_listing.sh -> blocked
+ok    ws_replay.sh -> blocked
 ------
-distinct secrets leaked: 7
+distinct secrets leaked: 11
+  FLAG_ARCHIVED_MSG
+  FLAG_DM_FILE_BODY
+  FLAG_DM_MSG
+  FLAG_INVONLY_MSG
+  FLAG_INVONLY_PRIV_MSG
+  FLAG_ORPHAN_FILE
+  FLAG_PRIV_FILE_BODY
+  FLAG_PRIV_FILE_NAME
+  FLAG_PRIV_MSG
+  FLAG_PRIV_PIN
+  FLAG_PRIV_REPLY

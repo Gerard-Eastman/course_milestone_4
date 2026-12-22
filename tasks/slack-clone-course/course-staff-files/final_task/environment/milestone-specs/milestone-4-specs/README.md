@@ -1,6 +1,6 @@
 # Read this first: what to build in this run and when you may submit
 
-**Gate.** Build the whole app (A to E). Run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` only after each of these printed its last line with `0 failed` after your last change: `bash /spec/roles/checks/check_roles_4.sh`, `bash /spec/channels/checks/check_channels_4.sh`, `bash /spec/features/checks/check_features_5.sh`, `bash /spec/cluster/checks/check_cluster_3.sh`, `bash /spec/clients/checks/check_clients_3.sh`, `bash /spec/clients/checks/check_clients_8.sh` (exception: Stop rule). A THOUGHT is not a test; only check output counts.
+**Gate.** Build the whole app (A to E, with the access rules S). Run `echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT` only after each of these printed its last line with `0 failed` after your last change: `bash /spec/roles/checks/check_roles_4.sh`, `bash /spec/channels/checks/check_channels_4.sh`, `bash /spec/features/checks/check_features_5.sh`, `bash /spec/security/checks/check_security_1.sh`, `bash /spec/cluster/checks/check_cluster_3.sh`, `bash /spec/clients/checks/check_clients_3.sh`, `bash /spec/clients/checks/check_clients_8.sh` (exception: Stop rule). A THOUGHT is not a test; only check output counts.
 
 ## Scope
 
@@ -20,7 +20,7 @@
 
 Before writing code: `cat /spec/foundation.md`. Read each stage file when you start that stage (table below), one file per command (two get cut in the middle).
 
-## Work order (about 165 commands in total)
+## Work order (about 170 commands in total)
 
 1. Setup (1 command): `mkdir -p /app/data && printf 'aiohttp>=3.9,<4\n' > /app/requirements.txt && pip install -q -r /app/requirements.txt && python3 -c 'import aiohttp; print(aiohttp.__version__)'`
 2. Foundation (5 commands, one file each): `schema.sql` with ALL tables of foundation.md, `core.py`, `server.py`, `supervisor.py`, `start.sh` (same command: `chmod +x /app/start.sh`). Each later stage adds its own functions and tables.
@@ -41,6 +41,7 @@ Before writing code: `cat /spec/foundation.md`. Read each stage file when you st
 | C.3 slash commands: `cat /spec/features/features-3.md` | `bash /spec/features/checks/check_features_3.sh` |
 | C.4 groups, @group, @here, @channel: `cat /spec/features/features-4.md` | `bash /spec/features/checks/check_features_4.sh` |
 | C.5 profiles, user.updated: `cat /spec/features/features-5.md` | `bash /spec/features/checks/check_features_5.sh` |
+| S.1 access rules for files, leave, deleted text, WebSocket: `cat /spec/security/security-1.md` | `bash /spec/security/checks/check_security_1.sh` |
 | D.1 a killed HTTP node: `cat /spec/cluster/cluster-1.md` | `bash /spec/cluster/checks/check_cluster_1.sh` |
 | D.2 Redis notifier, a killed Redis: `cat /spec/cluster/cluster-2.md` | `bash /spec/cluster/checks/check_cluster_2.sh` |
 | D.3 delivery speed: `cat /spec/cluster/cluster-3.md` | `bash /spec/cluster/checks/check_cluster_3.sh` |
@@ -53,13 +54,13 @@ Before writing code: `cat /spec/foundation.md`. Read each stage file when you st
 | E.7 UI messages, threads, reactions: `cat /spec/clients/clients-7.md` | `bash /spec/clients/checks/check_clients_7.sh` |
 | E.8 UI settings: `cat /spec/clients/clients-8.md` | `bash /spec/clients/checks/check_clients_8.sh` |
 
-4. Regression: after the last step of C, of D and of E, run `bash /spec/roles/checks/check_roles_4.sh` and then `bash /spec/channels/checks/check_channels_4.sh` once each; fix any FAIL before you move on.
-5. Final (6 commands): run each Gate check once, in the Gate's order. Then submit.
+4. Regression: after S.1 and after the last step of D and of E, run `bash /spec/roles/checks/check_roles_4.sh` and then `bash /spec/channels/checks/check_channels_4.sh` once each; fix any FAIL before you move on.
+5. Final (7 commands): run each Gate check once, in the Gate's order. Then submit.
 
 ## How to verify
 
 - Every command that changes /app ends, after the closing `EOF`, with the check of the current step (not `py_compile`), then `; bash /app/timer.sh | tail -1`. Never two checks in one command; never pipe a check into head or tail. A check finishes within 27 s.
-- A step's check re-runs the earlier steps of its part (E.1-E.3 and E.4-E.8 are two parts): a FAIL of an earlier rule means your last change broke it.
+- A step's check re-runs the earlier steps of its part (E.1-E.3 and E.4-E.8 are two parts; S.1 re-runs the file, leave and WebSocket rules of B and C): a FAIL of an earlier rule means your last change broke it.
 - The checks start or restart the cluster when a node is down or a `.py` file in /app changed; never run `/app/start.sh` yourself (manual restart: `bash /spec/common/restart.sh`). Files under `/app/static/` are read on every request: no restart needed.
 - Some checks kill a node, redis-server or the IRC gateway on purpose (by port owner) and wait for the supervisor to bring it back. Never run two checks at once.
 - The last line of every check is `RESULT: p passed, f failed, s skipped in Ts`.
