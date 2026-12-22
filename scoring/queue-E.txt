@@ -1,0 +1,4 @@
+# Queue E (Dec 21 evening): final spec with the security rules S1-S4 (m2-specs/gz2430-m4s).
+final gz2430-m4s secure-1
+gate2 gz2430-m4s securegate-1
+gate2 gz2430-m4s2 securegate2-1

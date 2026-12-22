@@ -1,0 +1,6 @@
+switches: gate2
+spec: gz2430-m4s
+platform: bedrock
+started: 2026-12-21 19:42:05
+job: jobs/2026-12-21__19-42-05
+

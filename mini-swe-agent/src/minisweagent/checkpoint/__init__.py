@@ -33,6 +33,7 @@ from minisweagent.exceptions import Submitted
 from minisweagent.memory import link_on_path
 
 DROP_MIN = 2  # a check this many probes below the best one is rolled back (one probe can be noise)
+RESCUE_MIN_SECONDS = 200  # the end-of-run rescue re-tests the restored code from a clean start; it needs this much time
 MAX_ROLLBACKS = 3
 SHOWN_REGRESSIONS = 6
 CAUSE_REMINDERS = 2
@@ -59,6 +60,9 @@ class CheckpointEnvironment:
         self.ready = False
         self.seen_gates = 0
         self.best: dict | None = None  # best harness check so far: {"gate", "n_pass", "n"}
+        # best harness check of the RUNNING cluster (no clean start): {"n_pass", "n", "step"}. Used only when a run
+        # ends at the cost or time limit and its last clean-start check is clearly worse (see _rescue).
+        self.live_best: dict | None = None
         self.retry = bool(getattr(agent.config, "rollback_retry", False))
         self.has_mem = bool(getattr(agent.config, "enable_memory", False))
         self.rollbacks = 0
@@ -110,6 +114,7 @@ class CheckpointEnvironment:
             self._guard(lambda: inner_finish(status))
         if self.ready:
             self._guard(self._on_accept)
+            self._guard(self._rescue)
 
     def serialize(self) -> dict:
         data = self.inner.serialize()
@@ -152,6 +157,8 @@ class CheckpointEnvironment:
             self._event("auto", n=current["n"], files=files)
         for gate in self._new_gates():  # a check that ran during this command tested the current code
             notes += self._on_gate(gate, current, out)
+        if current is not None and out is not None and out.get("extra", {}).get("harness_event") == "harness_check":
+            self._guard(lambda: self._on_live_check(current))
         self._copy_index()
         return "\n".join(notes)
 
@@ -249,6 +256,49 @@ class CheckpointEnvironment:
             return
         backup, removed, written = store.restore(self.best["n"], self.step)
         self._event("final_restored", final_pass=final["n_pass"], best=self.best, backup=backup["n"], removed=removed, written=written)
+        self._copy_index()
+
+    def _on_live_check(self, current: dict) -> None:
+        """Remember the code on disk when the harness's own check of the running cluster passed the most probes."""
+        verify = self._verify_env()
+        reports = [r for r in getattr(verify, "reports", []) if r.get("kind") == "live"]
+        if not reports:
+            return
+        n_pass = len(reports[-1].get("passed", []))
+        if self.live_best is None or n_pass >= self.live_best["n_pass"]:
+            self.live_best = {"n_pass": n_pass, "n": current["n"], "step": self.step}
+
+    def _rescue(self) -> None:
+        """A run that ends at the cost or time limit can end in the middle of an edit. If its last check, from a
+        clean start, passed clearly fewer probes than an earlier check of the running cluster and no checked submit is
+        there to fall back on, put that earlier code back and check it from a clean start too; keep the better one.
+        (securegate-1, Dec 21: 57 of 57 probes at step 134, cost limit at step 150 in the middle of an edit, the app
+        no longer started and nothing was restored, because the run had never submitted.)"""
+        verify = self._verify_env()
+        gates = self._gates()
+        if verify is None or not gates or self.live_best is None or not gates[-1].get("final"):
+            return
+        shipped = max(gates[-1]["n_pass"], self.best["n_pass"] if self.best else -1)  # what _on_accept left in /app
+        if shipped + DROP_MIN > self.live_best["n_pass"] or store.find(store.load(), self.live_best["n"]) is None:
+            return
+        from minisweagent.verify import cluster as _cluster  # late: the checkpoints work without the verify package too
+        from minisweagent.verify import env as _verify
+
+        elapsed = getattr(verify, "_elapsed", None)
+        if callable(elapsed) and _verify.TIME_LIMIT - elapsed() < RESCUE_MIN_SECONDS:
+            return self._event("rescue_skipped", why="too little time left", shipped=shipped, live_best=self.live_best)
+        backup, removed, written = store.restore(self.live_best["n"], self.step)
+        retest = getattr(verify, "_run_gate", None)
+
+        gate = self._guard(lambda: retest(_cluster.fingerprint())) if retest is not None else None
+        if gate is not None:
+            gate["refused"], gate["final"], gate["rescue"] = False, True, True
+            self._guard(lambda: verify._record_gate(gate))
+        if gate is None or gate["n_pass"] <= shipped:  # not better from a clean start: back to what was there
+            store.restore(backup["n"], self.step)
+            self._event("rescue_dropped", shipped=shipped, live_best=self.live_best, retest=gate and gate["n_pass"])
+        else:
+            self._event("final_rescued", shipped=shipped, live_best=self.live_best, retest=gate["n_pass"], removed=removed, written=written)
         self._copy_index()
 
     # ------------------------------------------------------------------ helpers

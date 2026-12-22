@@ -35,7 +35,7 @@ spec = "/spec"
 sys.path.insert(0, os.path.join(spec, "common"))
 import lib
 out = [c for c in ("roles/checks/check_roles_4.sh", "channels/checks/check_channels_4.sh") if os.path.isfile(os.path.join(spec, c))]
-for comp in ("features", "cluster", "clients"):
+for comp in [c for c in ("features", "security", "cluster", "clients") if os.path.isdir(os.path.join(spec, c, "checks"))]:  # security: milestone 4 final spec only
     d = os.path.join(spec, comp, "checks")
     ws = sorted((int(m.group(1)), f) for f in os.listdir(d) if (m := re.fullmatch(rf"check_{comp}_(\d+)\.sh", f)))
     def ids(f):

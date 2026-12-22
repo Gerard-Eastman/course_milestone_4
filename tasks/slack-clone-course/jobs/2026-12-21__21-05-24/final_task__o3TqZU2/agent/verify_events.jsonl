@@ -1,0 +1,26 @@
+{"event": "gate", "step": 1, "elapsed": 52, "cost": 0.0112, "gate": 1, "spec": null, "fingerprint": "da39a3ee5e6b4b0d", "seconds": 0.0, "n_pass": 0, "n_fail": 1, "n_skip": 0, "n_error": 0, "restarted": false, "pid": null, "best_before": -1, "refused": true, "fails": ["boot.start_sh"]}
+{"event": "alarm", "step": 9, "elapsed": 77, "cost": 0.0444, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 19, "elapsed": 138, "cost": 0.1086, "n_pass": 10, "n_fail": 6, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 30, "elapsed": 192, "cost": 0.2103, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": ["msg.post", "msg.list"]}
+{"event": "live_check", "step": 39, "elapsed": 247, "cost": 0.3204, "number": 1, "n_pass": 36, "n_fail": 15, "n_skip": 9, "fails": ["users.get", "users.patch_me", "groups.crud", "slash", "dms", "files", "ws.fanout", "ws.event_kinds", "ws.resume", "ui.root", "ui.testids", "redis.running", "irc.listening", "acl.dm_read", "acl.files"]}
+{"event": "alarm", "step": 47, "elapsed": 296, "cost": 0.4295, "n_pass": 13, "n_fail": 3, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 55, "elapsed": 342, "cost": 0.5452, "n_pass": 13, "n_fail": 3, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 70, "elapsed": 448, "cost": 0.7809, "number": 2, "n_pass": 42, "n_fail": 9, "n_skip": 7, "fails": ["users.patch_me", "groups.crud", "slash", "ws.event_kinds", "ws.resume", "ui.root", "ui.testids", "irc.listening", "acl.ws"]}
+{"event": "alarm", "step": 78, "elapsed": 498, "cost": 0.9135, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 84, "elapsed": 549, "cost": 1.0223, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 88, "elapsed": 614, "cost": 1.0993, "number": 3, "n_pass": 48, "n_fail": 9, "n_skip": 1, "fails": ["ws.event_kinds", "ws.resume", "irc.register", "irc.bad_pass", "irc.join", "irc.bridge", "ui.testids", "ui.button_roles", "acl.ws"]}
+{"event": "alarm", "step": 95, "elapsed": 667, "cost": 1.2419, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 102, "elapsed": 717, "cost": 1.3903, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 103, "elapsed": 727, "cost": 1.411, "number": 4, "n_pass": 50, "n_fail": 5, "n_skip": 3, "fails": ["ws.event_kinds", "irc.register", "irc.bad_pass", "irc.join", "ui.testids"]}
+{"event": "alarm", "step": 115, "elapsed": 777, "cost": 1.6756, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 117, "elapsed": 803, "cost": 1.7224, "number": 5, "n_pass": 55, "n_fail": 2, "n_skip": 0, "fails": ["irc.bridge", "ui.testids"]}
+{"event": "alarm", "step": 124, "elapsed": 849, "cost": 1.8832, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 130, "elapsed": 897, "cost": 2.0257, "number": 6, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 134, "elapsed": 947, "cost": 2.1221, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 140, "elapsed": 1004, "cost": 2.2726, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 143, "elapsed": 1036, "cost": 2.3497, "number": 7, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 146, "elapsed": 1085, "cost": 2.43, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 152, "elapsed": 1139, "cost": 2.5912, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 157, "elapsed": 1198, "cost": 2.7299, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 163, "elapsed": 1250, "cost": 2.9006, "n_pass": 11, "n_fail": 1, "n_skip": 4, "regressions": ["msg.post", "msg.list", "msg.thread", "msg.reactions", "ws.fanout"]}
+{"event": "final_check", "step": 167, "elapsed": 1289, "cost": 3.0117, "ran": true, "status": "LimitsExceeded", "gate": 2, "spec": null, "fingerprint": "cbf9aefc85b6b9d7", "seconds": 10.0, "n_pass": 58, "n_fail": 1, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 13558, "refused": false, "final": true, "best_before": 0, "fails": ["users.patch_me"]}

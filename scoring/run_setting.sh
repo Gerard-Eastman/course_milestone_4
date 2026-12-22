@@ -1,14 +1,14 @@
 #!/bin/bash
 # run_setting.sh <switches> <spec> [label]     one agent run of one experiment setting
-#   switches  baseline | improved | no-compress | m3-final | imp1 | imp2 | imp3 | imp4     (see scoring/set_setting.sh)
-#   spec      empty | gle2107 | gz2430 | gz2430-m4                     (a folder of m2-specs/, or an empty /spec)
+#   switches  baseline | final | improved | no-compress | no-memory | gate2 | m3-final | imp1 | imp2 | imp3 | imp4     (see scoring/set_setting.sh)
+#   spec      empty | gle2107 | gz2430 | gz2430-m4 | gz2430-m4s | gz2430-m4s2 | gz2430-m4s3     (a folder of m2-specs/, or an empty /spec)
 #   label     name for spec-copies/<label>/ (default: <switches>_<spec>_<time>)
 # The five milestone 4 settings:
 #   Baseline                    run_setting.sh baseline empty
-#   Baseline + improvements     run_setting.sh improved empty
+#   Baseline + improvements     run_setting.sh improved empty          (as run on Dec 21: with the first compaction on)
 #   Milestone 2 only            run_setting.sh baseline gz2430
-#   Milestone 2 + improvements  run_setting.sh improved gz2430-m4
-#   All improvements (final)    run_setting.sh improved gz2430-m4      (the committed state of the repo)
+#   Milestone 2 + improvements  run_setting.sh improved gz2430         (as run on Dec 21: with the first compaction on)
+#   All improvements (final)    run_setting.sh final gz2430-m4s3       (the committed state of the repo; compaction off)
 # It sets the yaml switches, fills milestone-4-specs/ with the spec, keeps a copy of what the agent gets in
 # spec-copies/<label>/, and starts ./run_student_openai.sh 4. The run reads the yaml and the spec when it starts,
 # so wait until a run's agent is working (about 5 minutes) before starting a run of a DIFFERENT setting; runs of
@@ -26,7 +26,7 @@ if [ "$PLATFORM" = bedrock ]; then
     if grep -Eq "^$v=[\"']?[\"']?\$" "$REPO/dev.env"; then echo "dev.env: $v is empty" >&2; exit 1; fi
   done
 fi
-SW=${1:?usage: run_setting.sh <switches> <spec> [label]}; SPEC=${2:?spec: empty|gle2107|gz2430|gz2430-m4}
+SW=${1:?usage: run_setting.sh <switches> <spec> [label]}; SPEC=${2:?spec: empty or a folder of m2-specs/}
 LABEL=${3:-${SW}_${SPEC}_$(date +%m%d-%H%M%S)}
 M4="$REPO/tasks/slack-clone-course/course-staff-files/final_task/environment/milestone-specs/milestone-4-specs"
 [ "$SPEC" = empty ] || [ -f "$REPO/m2-specs/$SPEC/README.md" ] || { echo "no spec folder m2-specs/$SPEC" >&2; exit 1; }

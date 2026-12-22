@@ -373,3 +373,54 @@ def test_a_final_check_without_spec_results_keeps_the_final_code(app):
     with pytest.raises(Submitted):
         env.execute({"command": "submit"})
     assert (app / "server.py").read_text() == "final"
+
+
+class LiveGate(FakeGate):
+    """A run that never submits: the harness checks the running cluster ("live"), and at the cost limit the final
+    code from a clean start (finish). _run_gate re-tests whatever is in /app then."""
+
+    def __init__(self, final, retest):
+        super().__init__([])
+        self.reports, self.final, self.retest = [], final, retest
+
+    def execute(self, action, cwd="", *, timeout=None):
+        if action["command"].startswith("live"):
+            n = int(action["command"].split()[1])
+            self.reports.append({"kind": "live", "passed": [{"id": str(i)} for i in range(n)], "fails": []})
+            return {"output": "", "returncode": 0, "extra": {"harness_event": "harness_check"}}
+        return {"output": "", "returncode": 0}
+
+    def finish(self, status):
+        self.gates.append({"gate": 1, "fingerprint": cluster.fingerprint(), "n_pass": self.final, "refused": False, "final": True, "passed": [], "fails": []})
+
+    def _run_gate(self, fp):
+        return {"gate": len(self.gates) + 1, "fingerprint": fp, "n_pass": self.retest, "passed": [], "fails": [], "skipped": []}
+
+    def _record_gate(self, gate):
+        self.gates.append(gate)
+
+
+def ended_mid_edit(app, final, retest, live=57):
+    env = checkpoint.CheckpointEnvironment(LiveGate(final, retest), retry_agent())
+    write(app, {"server.py": "works"})
+    env.execute({"command": f"live {live}"})
+    write(app, {"server.py": "half an edit"})
+    env.execute({"command": "edit"})
+    env.finish("LimitsExceeded")
+    return env
+
+
+def test_a_run_that_ends_mid_edit_without_a_submit_gets_the_last_working_code_back(app):
+    env = ended_mid_edit(app, final=0, retest=58)
+    assert (app / "server.py").read_text() == "works"
+    assert env.inner.gates[-1]["rescue"] is True and env.live_best["n_pass"] == 57
+
+
+def test_the_rescue_is_dropped_when_the_old_code_is_no_better_from_a_clean_start(app):
+    env = ended_mid_edit(app, final=40, retest=12)
+    assert (app / "server.py").read_text() == "half an edit"
+
+
+def test_no_rescue_when_the_final_code_is_about_as_good(app):
+    env = ended_mid_edit(app, final=56, retest=58)
+    assert (app / "server.py").read_text() == "half an edit" and len(env.inner.gates) == 1

@@ -10,9 +10,11 @@ The committed state of this repo **is** the final setup: the switches of improve
 milestone 4 changes) are on in the agent's yaml, context compaction (improvement 4) is off, and
 `milestone-4-specs/` holds the final spec. Nothing has to be installed or edited.
 
-Our final "All improvements" run is `nocompress-1`: job folder
-`tasks/slack-clone-course/jobs/2026-12-21__15-17-09/`, app in its `artifacts/app/`, the spec it got in
-`spec-copies/nocompress-1/`. `nocompress-2` (`2026-12-21__16-45-41`) is the second run of the same setup.
+Our final "All improvements" run is `secure3-2`: job folder
+`tasks/slack-clone-course/jobs/2026-12-21__20-50-39/`, app in its `artifacts/app/`, the spec it got in
+`spec-copies/secure3-2/`. `secure3-1` (`2026-12-21__20-48-03`) is the other run of the same setup; it ended
+at the cost limit with a less complete app. `nocompress-1` and `nocompress-2` are the same switches on the
+earlier spec without the access rules S1-S4.
 `scoring/results-m4/runs.csv` lists every run with its setting, job folder and scores.
 
 - **Files changed or added:**
@@ -24,7 +26,10 @@ Our final "All improvements" run is `nocompress-1`: job folder
     every probe passes at a submit, the gate runs the final checks in `/spec` itself (`verify/speccheck.py`)
     and does not accept the submit while they fail and time and budget remain)
   - `mini-swe-agent/src/minisweagent/checkpoint/` (Improvement 3: checkpoints; milestone 4: on a drop in
-    passing probes the harness restores the best checked code and the agent must record the cause and retry)
+    passing probes the harness restores the best checked code and the agent must record the cause and retry;
+    when a run ends at the cost or time limit and its last check passes at least two probes fewer than the
+    best check of the running cluster, the harness restores the code of that check, tests it from a clean
+    start and keeps the better of the two)
   - `mini-swe-agent/src/minisweagent/compress/` (Improvement 4, new: old command output is shortened in the
     conversation sent to the model, except what the agent read from `/spec`. Switched off in the final
     setup: `compress_context: false`. The report gives the runs behind that decision.)
@@ -41,8 +46,10 @@ Our final "All improvements" run is `nocompress-1`: job folder
     and the prices in the yaml; before this the cost read $0.00 on Bedrock and the $3 limit never applied.
     Nothing changes on OpenAI.)
   - `tasks/slack-clone-course/course-staff-files/final_task/environment/milestone-specs/milestone-4-specs/`
-    (the final spec: Genrui's milestone 2 spec with the file-access rule tightened; source in
-    `m2-specs/gz2430-m4/`)
+    (the final spec: Genrui's milestone 2 spec with four access rules, S1 to S4, written into the stages
+    where those routes are built (B.1, B.4, C.2) and a check of them after C.2; source in
+    `m2-specs/gz2430-m4s3/`. Earlier versions used in the report's runs: `gz2430-m4` (file rule tightened
+    only), `gz2430-m4s` and `gz2430-m4s2` (S1 to S4 as a separate stage, after C.5 and after C.2))
   - `mini-swe-agent/tests/{memory,verify,checkpoint,compress}/` (unit tests), `scoring/` (run and scoring
     scripts), `red-team/`, `final_report/`, `spec-copies/`
 

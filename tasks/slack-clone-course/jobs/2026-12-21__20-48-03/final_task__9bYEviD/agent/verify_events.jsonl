@@ -1,0 +1,21 @@
+{"event": "alarm", "step": 7, "elapsed": 84, "cost": 0.0408, "n_pass": 3, "n_fail": 6, "n_skip": 7, "regressions": []}
+{"event": "alarm", "step": 17, "elapsed": 131, "cost": 0.1128, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 28, "elapsed": 181, "cost": 0.2361, "n_pass": 13, "n_fail": 3, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 33, "elapsed": 215, "cost": 0.3028, "number": 1, "n_pass": 36, "n_fail": 15, "n_skip": 9, "fails": ["users.get", "users.patch_me", "groups.crud", "slash", "dms", "files", "ws.fanout", "ws.event_kinds", "ws.resume", "ui.root", "ui.testids", "redis.running", "irc.listening", "acl.dm_read", "acl.files"]}
+{"event": "alarm", "step": 39, "elapsed": 271, "cost": 0.393, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 43, "elapsed": 328, "cost": 0.4594, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 51, "elapsed": 372, "cost": 0.6059, "number": 2, "n_pass": 42, "n_fail": 9, "n_skip": 8, "fails": ["users.patch_me", "groups.crud", "slash", "files", "ui.root", "ui.testids", "redis.running", "irc.listening", "acl.files"]}
+{"event": "alarm", "step": 62, "elapsed": 419, "cost": 0.8336, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 66, "elapsed": 445, "cost": 0.9263, "number": 3, "n_pass": 47, "n_fail": 4, "n_skip": 7, "fails": ["ui.root", "ui.testids", "redis.running", "irc.listening"]}
+{"event": "alarm", "step": 70, "elapsed": 493, "cost": 1.0245, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 78, "elapsed": 555, "cost": 1.2329, "number": 4, "n_pass": 55, "n_fail": 2, "n_skip": 1, "fails": ["irc.join", "irc.bridge"]}
+{"event": "alarm", "step": 88, "elapsed": 614, "cost": 1.5106, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 89, "elapsed": 638, "cost": 1.5394, "number": 5, "n_pass": 52, "n_fail": 3, "n_skip": 3, "fails": ["irc.register", "irc.bad_pass", "irc.join"]}
+{"event": "alarm", "step": 94, "elapsed": 686, "cost": 1.6882, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 99, "elapsed": 740, "cost": 1.8415, "number": 6, "n_pass": 56, "n_fail": 1, "n_skip": 0, "fails": ["irc.bridge"]}
+{"event": "alarm", "step": 104, "elapsed": 791, "cost": 2.0044, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 109, "elapsed": 832, "cost": 2.1734, "number": 7, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 116, "elapsed": 882, "cost": 2.4169, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 118, "elapsed": 899, "cost": 2.4884, "number": 8, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 126, "elapsed": 952, "cost": 2.8225, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "final_check", "step": 131, "elapsed": 1024, "cost": 3.015, "ran": true, "status": "LimitsExceeded", "gate": 1, "spec": null, "fingerprint": "d4b6a2b325f9877e", "seconds": 49.9, "n_pass": 58, "n_fail": 1, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 14194, "refused": false, "final": true, "best_before": -1, "fails": ["resilience.redis_kill"]}

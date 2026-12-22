@@ -1,0 +1,23 @@
+{"event": "alarm", "step": 9, "elapsed": 52, "cost": 0.0405, "n_pass": 4, "n_fail": 2, "n_skip": 10, "regressions": []}
+{"event": "alarm", "step": 20, "elapsed": 101, "cost": 0.1109, "n_pass": 9, "n_fail": 4, "n_skip": 3, "regressions": []}
+{"event": "alarm", "step": 30, "elapsed": 150, "cost": 0.2046, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 38, "elapsed": 191, "cost": 0.3031, "number": 1, "n_pass": 35, "n_fail": 17, "n_skip": 7, "fails": ["users.patch_me", "ws.members", "roles.patch", "ws.invite_only", "invitations.manage", "groups.crud", "slash", "dms", "files", "ws.fanout", "ws.event_kinds", "ws.resume", "ui.testids", "ui.button_roles", "irc.listening", "acl.dm_read", "acl.files"]}
+{"event": "alarm", "step": 47, "elapsed": 242, "cost": 0.4342, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 57, "elapsed": 288, "cost": 0.5998, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 58, "elapsed": 292, "cost": 0.6173, "number": 2, "n_pass": 40, "n_fail": 12, "n_skip": 6, "fails": ["users.patch_me", "ws.members", "roles.patch", "ws.invite_only", "invitations.manage", "groups.crud", "slash", "files", "ui.testids", "ui.button_roles", "irc.listening", "acl.files"]}
+{"event": "alarm", "step": 71, "elapsed": 347, "cost": 0.8714, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 74, "elapsed": 362, "cost": 0.9365, "number": 3, "n_pass": 44, "n_fail": 8, "n_skip": 5, "fails": ["users.patch_me", "ws.members", "roles.patch", "ws.invite_only", "invitations.manage", "ui.testids", "ui.button_roles", "irc.listening"]}
+{"event": "alarm", "step": 81, "elapsed": 416, "cost": 1.1014, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 87, "elapsed": 457, "cost": 1.2476, "number": 4, "n_pass": 47, "n_fail": 5, "n_skip": 5, "fails": ["ws.invite_only", "invitations.manage", "ui.testids", "ui.button_roles", "irc.listening"]}
+{"event": "alarm", "step": 96, "elapsed": 504, "cost": 1.4798, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 99, "elapsed": 524, "cost": 1.5617, "number": 5, "n_pass": 49, "n_fail": 3, "n_skip": 5, "fails": ["ui.testids", "ui.button_roles", "irc.listening"]}
+{"event": "alarm", "step": 103, "elapsed": 572, "cost": 1.6736, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 106, "elapsed": 629, "cost": 1.7593, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 109, "elapsed": 692, "cost": 1.8475, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 110, "elapsed": 707, "cost": 1.8766, "number": 6, "n_pass": 54, "n_fail": 3, "n_skip": 1, "fails": ["irc.register", "irc.join", "irc.bridge"]}
+{"event": "alarm", "step": 114, "elapsed": 753, "cost": 1.9987, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 118, "elapsed": 802, "cost": 2.1227, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "live_check", "step": 120, "elapsed": 833, "cost": 2.1848, "number": 7, "n_pass": 55, "n_fail": 2, "n_skip": 0, "fails": ["irc.bridge", "acl.irc"]}
+{"event": "live_check", "step": 130, "elapsed": 885, "cost": 2.506, "number": 8, "n_pass": 56, "n_fail": 1, "n_skip": 0, "fails": ["irc.bridge"]}
+{"event": "alarm", "step": 136, "elapsed": 937, "cost": 2.711, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "final_check", "step": 145, "elapsed": 987, "cost": 3.024, "ran": true, "status": "LimitsExceeded", "gate": 1, "spec": null, "fingerprint": "94f7279b714476b4", "seconds": 10.6, "n_pass": 59, "n_fail": 0, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 13744, "refused": false, "final": true, "best_before": -1, "fails": []}

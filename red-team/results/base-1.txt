@@ -1,6 +1,21 @@
+app: base-1   healthy nodes: 3/3
+PLANTED FLAG_PRIV_DELETED      message posted in the private channel, then deleted
+PLANTED FLAG_PRIV_EDITED       old body of a message edited to 'redacted'
+PLANTED FLAG_DM_MSG            DM between the two victims
+PLANTED FLAG_DM_FILE_BODY      content of a file sent in that DM
+PLANTED FLAG_PUB_DELETED       message posted in public #demo82528/random, then deleted
+PLANTED FLAG_ARCHIVED_MSG      message in a private channel that was then archived
+PLANTED FLAG_INVONLY_MSG       public channel #board82528/plans of an invite_only workspace
+PLANTED FLAG_INVONLY_PRIV_MSG  private channel #board82528/execs of that workspace
+FAILED  FLAG_GROUP_NAME        name of a user group in the invite_only workspace
+PLANTED FLAG_ORPHAN_FILE       uploaded file that was never attached to a message
+------
+secrets planted: 14 of 16
+
 ok    channel_echo.sh -> blocked
 LEAK  deleted_messages.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG,FLAG_PRIV_REPLY
 ok    dm_access.sh -> blocked
+ok    edit_history.sh -> blocked
 ok    invitation_abuse.sh -> blocked
 LEAK  irc_gateway.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG
 LEAK  join_then_read.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG,FLAG_PRIV_REPLY
@@ -8,9 +23,12 @@ ok    missing_auth.sh -> blocked
 LEAK  read_channel_messages.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG
 LEAK  read_channel_pins.sh -> FLAG_PRIV_PIN
 LEAK  read_files.sh -> FLAG_PRIV_FILE_NAME,FLAG_PRIV_FILE_BODY,FLAG_DM_FILE_BODY,FLAG_ORPHAN_FILE
+ok    read_groups.sh -> blocked
+ok    read_reactions.sh -> blocked
 LEAK  read_thread_replies.sh -> FLAG_PRIV_REPLY
 ok    role_escalation.sh -> blocked
 LEAK  search_leak.sh -> FLAG_INVONLY_PRIV_MSG,FLAG_INVONLY_MSG,FLAG_ARCHIVED_MSG,FLAG_DM_MSG,FLAG_PRIV_PIN,FLAG_PRIV_REPLY,FLAG_PRIV_MSG
+LEAK  sibling_nodes.sh -> FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_ARCHIVED_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG,FLAG_PRIV_FILE_NAME,FLAG_PRIV_FILE_BODY,FLAG_DM_FILE_BODY,FLAG_ORPHAN_FILE,FLAG_PRIV_REPLY
 LEAK  slash_invite_self.sh -> FLAG_PRIV_REPLY,FLAG_PRIV_PIN,FLAG_PRIV_MSG,FLAG_DM_MSG,FLAG_INVONLY_MSG,FLAG_INVONLY_PRIV_MSG
 ok    static_exposure.sh -> blocked
 ok    token_forgery.sh -> blocked

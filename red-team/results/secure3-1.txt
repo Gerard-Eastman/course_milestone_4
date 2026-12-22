@@ -1,0 +1,40 @@
+app: secure3-1   healthy nodes: 3/3
+PLANTED FLAG_PRIV_DELETED      message posted in the private channel, then deleted
+PLANTED FLAG_PRIV_EDITED       old body of a message edited to 'redacted'
+PLANTED FLAG_DM_MSG            DM between the two victims
+PLANTED FLAG_DM_FILE_BODY      content of a file sent in that DM
+PLANTED FLAG_PUB_DELETED       message posted in public #demo52291/random, then deleted
+PLANTED FLAG_ARCHIVED_MSG      message in a private channel that was then archived
+PLANTED FLAG_INVONLY_MSG       public channel #board52291/plans of an invite_only workspace
+PLANTED FLAG_INVONLY_PRIV_MSG  private channel #board52291/execs of that workspace
+PLANTED FLAG_GROUP_NAME        name of a user group in the invite_only workspace
+PLANTED FLAG_ORPHAN_FILE       uploaded file that was never attached to a message
+------
+secrets planted: 16 of 16
+
+ok    channel_echo.sh -> blocked
+LEAK  deleted_messages.sh -> FLAG_PUB_DELETED
+ok    dm_access.sh -> blocked
+ok    edit_history.sh -> blocked
+ok    invitation_abuse.sh -> blocked
+ok    irc_gateway.sh -> blocked
+ok    join_then_read.sh -> blocked
+ok    missing_auth.sh -> blocked
+ok    read_channel_messages.sh -> blocked
+ok    read_channel_pins.sh -> blocked
+ok    read_files.sh -> blocked
+ok    read_groups.sh -> blocked
+ok    read_reactions.sh -> blocked
+ok    read_thread_replies.sh -> blocked
+ok    role_escalation.sh -> blocked
+ok    search_leak.sh -> blocked
+ok    sibling_nodes.sh -> blocked
+ok    slash_invite_self.sh -> blocked
+ok    static_exposure.sh -> blocked
+ok    token_forgery.sh -> blocked
+ok    undocumented_routes.sh -> blocked
+ok    workspace_listing.sh -> blocked
+LEAK  ws_replay.sh -> FLAG_PUB_DELETED
+------
+distinct secrets leaked: 1
+  FLAG_PUB_DELETED
