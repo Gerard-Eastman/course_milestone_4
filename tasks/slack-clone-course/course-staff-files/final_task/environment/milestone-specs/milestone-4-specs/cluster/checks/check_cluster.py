@@ -578,7 +578,8 @@ def _publish_round(F, rid, rs, tok, C, head, when):
         head += 1
         hit, other = rs.wait(str(n), 1.0)
         F[rid].ok(hit, f"{when}: after a POST on node{n}, no PUBLISH huddle \"{n}\" within 1s"
-                  + (f" (got {other[:3]})" if other else " (nothing published)"))
+                  + (f" (got {other[:3]})" if other else " (nothing published)")
+                  + (" (a connection from before the kill is dead: an empty reply line = drop it and connect again)" if not hit and "respawn" in when else ""))
     return head
 
 

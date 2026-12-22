@@ -55,11 +55,14 @@ Before writing code: `cat /spec/foundation.md`. Read each stage file when you st
 | E.8 UI settings: `cat /spec/clients/clients-8.md` | `bash /spec/clients/checks/check_clients_8.sh` |
 
 4. Regression: after S.1 and after the last step of D and of E, run `bash /spec/roles/checks/check_roles_4.sh` and then `bash /spec/channels/checks/check_channels_4.sh` once each; fix any FAIL before you move on.
-5. Final (7 commands): run each Gate check once, in the Gate's order. Then submit.
+5. Final (3 commands): run the Gate checks once, exactly like this, one line per reply (a command is killed after 30 s). Then submit.
+   - `bash /spec/roles/checks/check_roles_4.sh; bash /spec/channels/checks/check_channels_4.sh; bash /spec/features/checks/check_features_5.sh`
+   - `bash /spec/security/checks/check_security_1.sh; bash /spec/cluster/checks/check_cluster_3.sh`
+   - `bash /spec/clients/checks/check_clients_3.sh; bash /spec/clients/checks/check_clients_8.sh`
 
 ## How to verify
 
-- Every command that changes /app ends, after the closing `EOF`, with the check of the current step (not `py_compile`), then `; bash /app/timer.sh | tail -1`. Never two checks in one command; never pipe a check into head or tail. A check finishes within 27 s.
+- Every command that changes /app ends, after the closing `EOF`, with the check of the current step (not `py_compile`), then `; bash /app/timer.sh | tail -1`. Never two checks in one command (except in Final); never pipe a check into head or tail. A check finishes within 27 s.
 - A step's check re-runs the earlier steps of its part (E.1-E.3 and E.4-E.8 are two parts; S.1 re-runs the file, leave and WebSocket rules of B and C): a FAIL of an earlier rule means your last change broke it.
 - The checks start or restart the cluster when a node is down or a `.py` file in /app changed; never run `/app/start.sh` yourself (manual restart: `bash /spec/common/restart.sh`). Files under `/app/static/` are read on every request: no restart needed.
 - Some checks kill a node, redis-server or the IRC gateway on purpose (by port owner) and wait for the supervisor to bring it back. Never run two checks at once.

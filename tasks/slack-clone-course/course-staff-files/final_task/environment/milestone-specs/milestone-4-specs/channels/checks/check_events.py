@@ -742,7 +742,7 @@ def phase_live(ev, fx):
             SR.send({"type": "subscribe", "channel_id": R2c})
         ev.post("B39", O, R2c, "resub sentinel", node=2)
         ids = [g.get("event_id") for g in SR.collect(R2c, 13, ev.wto + 1)]
-        ev.check("B39", "repeated subscribe does not reset delivery: 12 x (POST node0; re-subscribe node1) -> event_ids 1..13 once each",
+        ev.check("B39", "subscribe at head 0, then 12x (POST, repeat subscribe): keep last-sent, never replay",
                  ids == list(range(1, 14)), f"{SR.label} got event_ids {ids_summary(ids, list(range(1, 14)))} (channel {R2c})")
         SR.close()
 

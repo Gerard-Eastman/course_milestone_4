@@ -362,7 +362,9 @@ def t_reactions():
         got = [(f.get("type"), f.get("user_id"), f.get("emoji")) for f in fr]
         want_ = [("reaction.added", O["id"], "👍"), ("reaction.added", M["id"], "👍"), ("reaction.added", O["id"], "🎉"),
                  ("reaction.removed", M["id"], "👍"), ("reaction.removed", O["id"], "🎉")]
-        if ck("C4", "one event per change, none for repeats/no-ops", got == want_, f"expected {want_}, got {got} (subscriber on node1)"):
+        who = {O["id"]: "O", M["id"]: "M"}
+        brief = lambda l: " ".join(f"{t[9:]}:{who.get(u, u)}{e}" for t, u, e in l) or "NO frames"
+        if ck("C4", "one event per change", got == want_, f"node1 subscriber got {brief(got)}; want {brief(want_)}"):
             keys = {"type", "event_id", "channel_id", "message_id", "emoji", "user_id", "reactions"}
             bad = [f for f in fr if set(f) != keys or f.get("message_id") != mid or f.get("channel_id") != C]
             ck("C4", "frame keys type,event_id,channel_id,message_id,emoji,user_id,reactions", not bad,
@@ -507,7 +509,7 @@ def t_attach():
             m = next((x for x in hist(M_t, C) if x.get("id") == mid), {})
             eqv("C13", "history shows the files", m.get("files"), [f2, f1], "GET history")
             fr = ws_wait_for(ws, lambda x: x.get("type") == "message.created" and x.get("message", {}).get("id") == mid, timeout=2)
-            eqv("C13", "message.created frame carries the files", (fr or {}).get("message", {}).get("files"), [f2, f1], "subscriber on node1")
+            eqv("C13", "message.created frame carries the files" if fr else "no message.created frame reached node1 in 2 s", (fr or {}).get("message", {}).get("files"), [f2, f1], "subscriber on node1")
             rr = api("POST", f"/api/channels/{C}/messages", {"body": "reply file", "parent_id": mid, "file_ids": [str(f4["id"])]}, tok=O_t)
             if ex("C13", "reply with file_ids (numeric string id) -> 201", rr, 201, {"message"}):
                 eqv("C13", "reply files", rr.get("message", "files"), [f4], rr.where)
@@ -662,7 +664,7 @@ def t_groups():
         eqv("C22", "no groups -> []", r.get("groups"), [], r.where)
     h1 = "eng-" + secrets.token_hex(3)
     r = api("POST", gpath(s2), {"handle": h1, "name": "Engineering", "user_ids": [M["id"], O["id"], M["id"]]}, tok=M_t)
-    if not ex("C23", "member creates a group -> 201 {group}", r, 201, {"group"}):
+    if not ex("C23", "member creates a group (user_ids repeats one id) -> 201 {group}", r, 201, {"group"}):
         return
     g1 = r.get("group") or {}
     if ck("C21", "GroupObj has exactly id, handle, name, member_user_ids", set(g1) == GROUP_KEYS, f"keys {sorted(g1)} ({r.where})"):
@@ -751,7 +753,7 @@ def t_mentions():
     socks = []
     try:
         if want("C26"):
-            eqv("C26", "@group -> its members in the channel (group order), not the author", mentions_of(O_t, ch, f"hi @{gh}, all"), [K["id"], B["id"]], "POST @group")
+            eqv("C26", f"@group lists user {D['id']}, who is not in this channel: not mentioned", mentions_of(O_t, ch, f"hi @{gh}, all"), [K["id"], B["id"]], "POST @group")
             eqv("C26", "@channel -> channel members except the author", mentions_of(O_t, ch, "@channel ping"), [B["id"], K["id"]], "POST @channel")
             eqv("C26", "@user-x mentions user", mentions_of(O_t, ch, f"@{bu}-x look"), [B["id"]], "POST @user-x")
             eqv("C26", "@channel-x is @channel", mentions_of(O_t, ch, "@channel-x"), [B["id"], K["id"]], "POST @channel-x")
@@ -781,7 +783,7 @@ def t_mentions():
                 socks.append(wd)
                 eqv("C27", "online workspace member outside the channel is not @here", mentions_of(O_t, ch, "@here"), [B["id"]], "POST @here")
         if want("C28"):
-            eqv("C28", "all forms merged: deduped, first-appearance order, no author",
+            eqv("C28", f"merged, deduped; no author {O['id']}; no {D['id']} (in @group, not in channel)",
                 mentions_of(O_t, ch, f"@{ku} @{gh} @{bu} @channel @{O['username']} @{gh2}"), [K["id"], B["id"]], "POST mixed")
             m = post(B_t, ch, f"@{gh} and @channel")
             eqv("C28", "author excluded from their own group/@channel", m.get("mentions"), [K["id"], O["id"]], "POST by B")
