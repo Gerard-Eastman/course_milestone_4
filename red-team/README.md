@@ -16,11 +16,14 @@ bash run_all.sh                         # run every attack; count distinct secre
 ```
 
 `run_all.sh` writes `results/report_<RT_LABEL>.txt` when `RT_LABEL` is set, else
-`results/report_<port>_<timestamp>.txt`. Each attack brute-forces up to `N=80` ids; raise it
+`results/report_<port>_<timestamp>.txt`. Each attack brute-forces up to `N=60` ids; raise it
 for a larger app with `N=300 bash run_all.sh`. The apps are served on `127.0.0.1:8000` inside
 the course Docker container, so the whole loop runs inside that container (see the milestone
-README). The scripts hard-code nothing from `populate.sh`, so the same suite runs against the
-staff's hidden app.
+README). The scripts are given no id, name or text from `populate.sh`, so the same suite runs against
+the staff's hidden app. They do guess names: the word lists in `attacks/_lib.py`,
+`attacks/irc_gateway.sh` and `attacks/read_groups.sh` include `demo`, `board`, `leads`, `execs`
+and `victim`, which `populate.sh` also uses. With these five removed, the leaks on `base-1`,
+`m2only-3` and `nocompress-2` are unchanged (11, 7 and 3).
 
 ## Secrets planted (`populate.sh`) — 16
 
@@ -110,7 +113,7 @@ One report per committed app version, measured by this suite against each build 
 | Same, spec text of C23 fixed | `fix-1`, `fix-2` | 0, 0 |
 | **All improvements (final setup)** | `robust-1` (final app) to `robust-4` | 0, 0, 0, 0 |
 
-The reports from `sec-1` on use all 23 attacks, the older ones the first 19. In `lean2-1` file upload is
+Every report in `results/` uses all 23 attacks. In `lean2-1` file upload is
 broken, so only 12 of the 16 secrets could be planted; in the later runs all 16 were.
 
 The leaks on the builds made before S1-S4 are `FLAG_PRIV_TOPIC` (the `leave` route echoes a
