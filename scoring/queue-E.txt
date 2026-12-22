@@ -1,4 +1,5 @@
 # Queue E (Dec 21 evening): final spec with the security rules S1-S4 (m2-specs/gz2430-m4s).
-final gz2430-m4s secure-1
+# Note: these runs were started with the switch name 'final' when that name meant the earlier final setup; it is written 'no-compress' here, the name those switches have now.
+no-compress gz2430-m4s secure-1
 gate2 gz2430-m4s securegate-1
 gate2 gz2430-m4s2 securegate2-1

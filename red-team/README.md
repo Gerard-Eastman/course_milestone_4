@@ -103,17 +103,24 @@ One report per committed app version, measured by this suite against each build 
 | Baseline + improvements            | `baseplus-1`, `baseplus-2`     | 0, 0 |
 | Milestone 2 only                   | `m2only-3`, `m2only-4`         | 7, 7 |
 | Milestone 2 + improvements         | `m2plus-1`, `m2plus-2`         | 2, 2 |
-| All improvements (committed final) | `nocompress-1`, `nocompress-2`, `final-1..3` | 2, 3, 2/3/3 |
+| All improvements, before S1-S4 | `nocompress-1`, `nocompress-2`, `final-1..3` | 2, 3, 2/3/3 |
+| Same setup + S1-S4 spec | `sec-1`, `sec-2` | 3, 3 |
+| No periodic checks, no ledger updates + S1-S4 spec | `lean-1`, `lean-2` | 0, 0 |
+| **All improvements (final setup)** | `lean2-1`, `lean2-2` (final app) | 0, 0 |
 
-The leaks on the current committed final build are `FLAG_PRIV_TOPIC` (the `leave` route echoes a
+The last six reports use all 23 attacks, the older ones the first 19. In `lean2-1` file upload is
+broken, so only 12 of the 16 secrets could be planted; in `lean2-2` all 16 were.
+
+The leaks on the builds made before S1-S4 are `FLAG_PRIV_TOPIC` (the `leave` route echoes a
 private channel's topic to a non-member), `FLAG_PUB_DELETED` (a deleted message replays over a
 WebSocket resume), and on some runs `FLAG_INVONLY_MSG` (an outsider subscribes to a public
 channel of an invite-only workspace). The baseline rows are noisy because an incomplete build
 serves nothing and a build with random non-enumerable ids defeats id discovery — so the
 controlled comparison (milestone 2 + improvements vs. all improvements) is the reliable signal.
 
-Re-run of the full 23-attack suite on the two final builds: our S1–S4 build (`all-improvements-ours`)
-leaks **0/16**; the committed final build still leaks **2/16** (`FLAG_PRIV_TOPIC`, `FLAG_PUB_DELETED`).
-The four added attacks do not change any committed-version leak count.
+With the earlier setup the agent never opened the security stage, so adding S1-S4 to the spec changed
+nothing (`sec-1`, `sec-2`). With the periodic checks off it followed the spec's order and built S1-S4.
+`all-improvements-ours` (0 leaks) was built on Dec 20 with an older harness whose cost limit did not apply,
+so it is not comparable with the other rows.
 
 `results/milestone-3-apps/` holds earlier preview reports on milestone-3 app builds.

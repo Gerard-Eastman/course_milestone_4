@@ -43,13 +43,6 @@ Start only when check_roles_4.sh shows 0 failed. R1-R11 and M0 in /spec/foundati
   change.
 - **B11** Leave removes the caller. Not a member (never joined, already left) -> same 200, no change. Allowed on #general and on
   archived channels.
-- **S2** (access rule; it wins over B11 where they differ) can_reach(channel, user), in core.py, is true when can_access() (B9)
-  is true, OR the channel is public (not private, not a DM), its workspace's join_mode is `open` and the user has no role in
-  that workspace. So it is false for: a non-member of a private channel or DM; a user with no role in an `invite_only`
-  workspace (its public channels too); a guest of the workspace who is not a member of the channel. POST leave by a caller for
-  whom can_reach() is false -> 404 with the same JSON body as for an unknown channel id, never the channel (its name and topic
-  stay hidden); nothing changes, nothing is emitted. Check it right after the 404 for an unknown id, before anything is
-  deleted. Read roles and join_mode from the database on every request (no caches).
 - **B12** members = exactly the current channel members as UserObj (creator and joiners, not leavers); not paginated.
 - **B13** archive / unarchive: only the workspace's current owner (no channel membership needed; private channels and #general
   too); is_archived becomes true / false. Anyone else (admins, the channel's creator) -> 403; after transfer_ownership the
@@ -59,3 +52,5 @@ Start only when check_roles_4.sh shows 0 failed. R1-R11 and M0 in /spec/foundati
   GET (search too), POST read, leave, archive, unarchive. 423 comes before 403 (R5): an outsider's write -> 423 (private too).
 
 Check: bash /spec/channels/checks/check_channels_1.sh
+
+Next step, after this check shows 0 failed: B.2 messages, paging, edits, reactions, `cat /spec/channels/channels-2.md`. Do not skip it, whatever a harness message lists.

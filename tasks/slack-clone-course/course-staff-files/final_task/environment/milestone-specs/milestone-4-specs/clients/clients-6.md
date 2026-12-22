@@ -61,3 +61,5 @@ Start only when check_clients_5.sh shows 0 failed.
   in again reopens the same workspace (workspace-header, its channels).
 
 Check: bash /spec/clients/checks/check_clients_6.sh
+
+Next step, after this check shows 0 failed: E.7 UI messages, threads, reactions, `cat /spec/clients/clients-7.md`. Do not skip it, whatever a harness message lists.

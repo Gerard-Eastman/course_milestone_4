@@ -1,0 +1,20 @@
+{"event": "alarm", "step": 7, "elapsed": 69, "cost": 0.034, "n_pass": 4, "n_fail": 2, "n_skip": 10, "regressions": []}
+{"event": "alarm", "step": 14, "elapsed": 122, "cost": 0.0836, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 21, "elapsed": 168, "cost": 0.1464, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 29, "elapsed": 222, "cost": 0.2382, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 38, "elapsed": 291, "cost": 0.367, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 46, "elapsed": 337, "cost": 0.4948, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 55, "elapsed": 392, "cost": 0.6623, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 62, "elapsed": 456, "cost": 0.8096, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 69, "elapsed": 508, "cost": 0.9729, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 76, "elapsed": 564, "cost": 1.1493, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 82, "elapsed": 615, "cost": 1.3122, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 87, "elapsed": 664, "cost": 1.4554, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 93, "elapsed": 709, "cost": 1.6323, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 98, "elapsed": 771, "cost": 1.7888, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "audit", "step": 104, "elapsed": 811, "cost": 1.9802, "running": true, "n_pass": 48, "n_fail": 4, "n_skip": 5, "fails": ["ui.testids", "ui.button_roles", "redis.running", "irc.listening"]}
+{"event": "alarm", "step": 106, "elapsed": 833, "cost": 2.0492, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 111, "elapsed": 895, "cost": 2.2277, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 118, "elapsed": 950, "cost": 2.4869, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 122, "elapsed": 999, "cost": 2.6435, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "final_check", "step": 131, "elapsed": 1151, "cost": 3.0257, "ran": true, "status": "LimitsExceeded", "gate": 1, "spec": null, "fingerprint": "2228d1760418ab3e", "seconds": 59.4, "n_pass": 57, "n_fail": 2, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 11486, "refused": false, "final": true, "best_before": -1, "fails": ["irc.bridge", "resilience.redis_kill"]}

@@ -24,11 +24,6 @@ Start only when check_channels_3.sh shows 0 failed. R1-R11 and M0 in /spec/found
   keeps the socket's delivery position (set it only for a channel new to the socket).
 - **B40** Any authenticated user may subscribe to or resume a public channel, even outside its workspace. A private channel needs
   channel membership, else an error frame and no events.
-- **S4** (access rule; it wins over B40 where they differ) `subscribe` and `resume` need can_reach(channel, user) (S2 in
-  channels-1.md). False -> the B38 error frame with channel_id, no event of that channel (no replay, no live frame), the socket
-  is not subscribed to it and stays open. So a user with no role in an `invite_only` workspace, and a guest who is not a member
-  of the channel, cannot subscribe to its public channels; a user with no role in an `open` workspace still can; a channel
-  member always can. Check it on every subscribe and resume frame, with roles and join_mode read from the database then.
 - **B41** Durable frame: top-level "type", "event_id" (int >= 1), "channel_id" (int) and the kind's payload keys at the same level
   (no data/payload wrapper). The 11 kinds:
   - message.created (top-level post), message.updated: `message` = MessageObj equal to the REST response's message.
@@ -54,15 +49,9 @@ Start only when check_channels_3.sh shows 0 failed. R1-R11 and M0 in /spec/found
   Any node; a fresh socket needs no subscribe. k >= head -> only resumed (real head). Then the socket is subscribed: live events
   go on at head+1 without gap or duplicate under concurrent writes (set the position = head and send resumed in one synchronous
   step).
-- **S3** (access rule) Deleted text leaves the event log. The first successful DELETE /api/messages/{id} also rewrites, in the
-  same transaction and right after setting `deleted = 1`, every stored event of that channel whose kind is message.created,
-  message.reply or message.updated and whose `message.id` is the deleted id: in the stored frame `message.body` becomes `""`
-  and `message.files` becomes `[]`; every other key, the event_id and the row order stay (`json.loads` the stored payload,
-  change the two keys, store `json.dumps` of it with an UPDATE of that row). No event row is removed, the sequence stays dense
-  (B46), and the delete still appends exactly one message.deleted (B42). From then on `resume` on every node replays those
-  frames in the rewritten form; frames of other messages, and the earlier frames of a message that was only edited, are
-  replayed unchanged (B49).
 - **B50** Keep at least the last 1000 events per channel; earliest = max(1, head - 999). If k+1 < earliest (any negative k), first
   send `{"type":"resume.gap","channel_id":C,"earliest_event_id":E}`, then events E..head, resumed, live events.
 
 Check: bash /spec/channels/checks/check_channels_4.sh
+
+Next step, after this check shows 0 failed: C.1 reactions, DMs, `cat /spec/features/features-1.md`. Do not skip it, whatever a harness message lists.

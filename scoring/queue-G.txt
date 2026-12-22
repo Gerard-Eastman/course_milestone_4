@@ -1,3 +1,4 @@
 # Queue G (Dec 21, 9 pm): security spec with the access rules written into B.1, B.4 and C.2 (m2-specs/gz2430-m4s3).
-final gz2430-m4s3 secure3-1
+# Note: these runs were started with the switch name 'final' when that name meant the earlier final setup; it is written 'no-compress' here, the name those switches have now.
+no-compress gz2430-m4s3 secure3-1
 improved gz2430-m4s3 secure3c-1

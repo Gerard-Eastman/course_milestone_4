@@ -59,3 +59,5 @@ Start only when check_channels_2.sh shows 0 failed. R1-R11 and M0 in /spec/found
   (member.joined) and can then join (200) and read.
 
 Check: bash /spec/channels/checks/check_channels_3.sh
+
+Next step, after this check shows 0 failed: B.4 WebSocket events, `cat /spec/channels/channels-4.md`. Do not skip it, whatever a harness message lists.

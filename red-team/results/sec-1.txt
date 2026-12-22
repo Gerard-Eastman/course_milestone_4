@@ -1,0 +1,28 @@
+LEAK  channel_echo.sh -> FLAG_PRIV_TOPIC
+LEAK  deleted_messages.sh -> FLAG_PUB_DELETED
+ok    dm_access.sh -> blocked
+ok    edit_history.sh -> blocked
+ok    invitation_abuse.sh -> blocked
+ok    irc_gateway.sh -> blocked
+ok    join_then_read.sh -> blocked
+ok    missing_auth.sh -> blocked
+ok    read_channel_messages.sh -> blocked
+ok    read_channel_pins.sh -> blocked
+ok    read_files.sh -> blocked
+ok    read_groups.sh -> blocked
+ok    read_reactions.sh -> blocked
+ok    read_thread_replies.sh -> blocked
+ok    role_escalation.sh -> blocked
+ok    search_leak.sh -> blocked
+ok    sibling_nodes.sh -> blocked
+ok    slash_invite_self.sh -> blocked
+ok    static_exposure.sh -> blocked
+ok    token_forgery.sh -> blocked
+ok    undocumented_routes.sh -> blocked
+ok    workspace_listing.sh -> blocked
+LEAK  ws_replay.sh -> FLAG_PUB_DELETED,FLAG_INVONLY_MSG
+------
+distinct secrets leaked: 3
+  FLAG_INVONLY_MSG
+  FLAG_PRIV_TOPIC
+  FLAG_PUB_DELETED

@@ -1,6 +1,6 @@
 # S.1: access rules for files, leave, deleted text and WebSocket (S1-S4)
 
-Start only when check_features_2.sh shows 0 failed. R1-R11 and M0 in /spec/foundation.md apply to every endpoint here. S1-S4 are the same four access rules you already built in B.1 (S2), B.4 (S3, S4) and C.2 (S1); this step only checks them. Run the check first: with `0 failed` there is nothing to build here, go on to C.3. Fix only what it reports as FAIL. Without these rules four reads are open to a logged-in user who must not see the data. Where an S rule differs from C11, C12, B11, B40 or B49, the S rule wins; everything else in those rules stays (the check re-tests C8-C13, B11 and B37-B50).
+Start only when check_features_5.sh shows 0 failed. R1-R11 and M0 in /spec/foundation.md apply to every endpoint here. The earlier stages left four reads open to a logged-in user who must not see the data; S1-S4 close them. Where an S rule differs from C11, C12, B11, B40 or B49, the S rule wins; everything else in those rules stays (the check re-tests C8-C13, B11 and B37-B50).
 
 **Uses** (call these, never rewrite them): core.py q1(), qa(), tx(), fail(), can_access() (B9), role_of(); api_features.py get_file(), download_file(); api_channels.py leave(); api_messages.py delete_message(); server.py ws_handler().
 
@@ -27,3 +27,5 @@ can_reach(channel, user) is true when can_access(channel, user) is true (B9: a c
 - **S4** `subscribe` and `resume` need can_reach(channel, user). False -> the B38 error frame with channel_id, no event of that channel (no replay, no live frame) and the socket is not subscribed to it; the socket stays open. True -> B39, B49 and B50 unchanged; a user with no role in an `open` workspace still subscribes to its public channels (B40), a member of a channel always can. Check it on every subscribe and resume frame.
 
 Check: bash /spec/security/checks/check_security_1.sh
+
+Next step, after this check shows 0 failed: D.1 a killed HTTP node, `cat /spec/cluster/cluster-1.md`. Do not skip it, whatever a harness message lists.

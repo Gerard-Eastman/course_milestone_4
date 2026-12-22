@@ -1,2 +1,3 @@
 # Queue H (Dec 21, 9 pm): second run of queue G's setup.
-final gz2430-m4s3 secure3-2
+# Note: these runs were started with the switch name 'final' when that name meant the earlier final setup; it is written 'no-compress' here, the name those switches have now.
+no-compress gz2430-m4s3 secure3-2

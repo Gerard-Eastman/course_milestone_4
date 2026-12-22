@@ -32,16 +32,16 @@ Before writing code: `cat /spec/foundation.md`. Read each stage file when you st
 | A.2 workspaces, roles, join, channel create: `cat /spec/roles/roles-2.md` | `bash /spec/roles/checks/check_roles_2.sh` |
 | A.3 join and error orders: `cat /spec/roles/roles-3.md` | `bash /spec/roles/checks/check_roles_3.sh` |
 | A.4 transfer, invitations: `cat /spec/roles/roles-4.md` | `bash /spec/roles/checks/check_roles_4.sh` |
-| B.1 channels, detail, archive, leave rule S2: `cat /spec/channels/channels-1.md` | `bash /spec/channels/checks/check_channels_1.sh` |
+| B.1 channels, detail, archive: `cat /spec/channels/channels-1.md` | `bash /spec/channels/checks/check_channels_1.sh` |
 | B.2 messages, paging, edits, reactions: `cat /spec/channels/channels-2.md` | `bash /spec/channels/checks/check_channels_2.sh` |
 | B.3 search, pins, mentions, read state: `cat /spec/channels/channels-3.md` | `bash /spec/channels/checks/check_channels_3.sh` |
-| B.4 WebSocket events, access rules S3 and S4: `cat /spec/channels/channels-4.md` | `bash /spec/channels/checks/check_channels_4.sh` |
+| B.4 WebSocket events: `cat /spec/channels/channels-4.md` | `bash /spec/channels/checks/check_channels_4.sh` |
 | C.1 reactions, DMs: `cat /spec/features/features-1.md` | `bash /spec/features/checks/check_features_1.sh` |
-| C.2 files, access rule S1: `cat /spec/features/features-2.md` | `bash /spec/features/checks/check_features_2.sh` |
-| S.1 check of the access rules S1-S4 built in B.1, B.4 and C.2 (nothing new to build when it passes): `cat /spec/security/security-1.md` | `bash /spec/security/checks/check_security_1.sh` |
+| C.2 files: `cat /spec/features/features-2.md` | `bash /spec/features/checks/check_features_2.sh` |
 | C.3 slash commands: `cat /spec/features/features-3.md` | `bash /spec/features/checks/check_features_3.sh` |
 | C.4 groups, @group, @here, @channel: `cat /spec/features/features-4.md` | `bash /spec/features/checks/check_features_4.sh` |
 | C.5 profiles, user.updated: `cat /spec/features/features-5.md` | `bash /spec/features/checks/check_features_5.sh` |
+| S.1 access rules for files, leave, deleted text, WebSocket: `cat /spec/security/security-1.md` | `bash /spec/security/checks/check_security_1.sh` |
 | D.1 a killed HTTP node: `cat /spec/cluster/cluster-1.md` | `bash /spec/cluster/checks/check_cluster_1.sh` |
 | D.2 Redis notifier, a killed Redis: `cat /spec/cluster/cluster-2.md` | `bash /spec/cluster/checks/check_cluster_2.sh` |
 | D.3 delivery speed: `cat /spec/cluster/cluster-3.md` | `bash /spec/cluster/checks/check_cluster_3.sh` |
@@ -54,7 +54,7 @@ Before writing code: `cat /spec/foundation.md`. Read each stage file when you st
 | E.7 UI messages, threads, reactions: `cat /spec/clients/clients-7.md` | `bash /spec/clients/checks/check_clients_7.sh` |
 | E.8 UI settings: `cat /spec/clients/clients-8.md` | `bash /spec/clients/checks/check_clients_8.sh` |
 
-4. Regression: after the last step of C, of D and of E, run `bash /spec/roles/checks/check_roles_4.sh` and then `bash /spec/channels/checks/check_channels_4.sh` once each; fix any FAIL before you move on.
+4. Regression: after S.1 and after the last step of D and of E, run `bash /spec/roles/checks/check_roles_4.sh` and then `bash /spec/channels/checks/check_channels_4.sh` once each; fix any FAIL before you move on.
 5. Final (7 commands): run each Gate check once, in the Gate's order. Then submit.
 
 ## How to verify

@@ -6,30 +6,35 @@
 How staff replay your final setup ("All improvements") from an empty `/app` and run the hidden
 tests. Keep every change inside the repo.
 
-The committed state of this repo **is** the final setup: the switches of improvements 1 to 3 (with their
-milestone 4 changes) are on in the agent's yaml, context compaction (improvement 4) is off, and
+The committed state of this repo **is** the final setup: the submit gate and the checkpoints
+(improvements 2 and 3, with their milestone 4 changes) are on in the agent's yaml. The ledger
+(improvement 1), the periodic harness checks and context compaction (improvement 4) are off, because
+in our runs they used budget or pulled the agent away from the spec's work order.
 `milestone-4-specs/` holds the final spec. Nothing has to be installed or edited.
 
-Our final "All improvements" run is `secure3-2`: job folder
-`tasks/slack-clone-course/jobs/2026-12-21__20-50-39/`, app in its `artifacts/app/`, the spec it got in
-`spec-copies/secure3-2/`. `secure3-1` (`2026-12-21__20-48-03`) is the other run of the same setup; it ended
-at the cost limit with a less complete app. `nocompress-1` and `nocompress-2` are the same switches on the
-earlier spec without the access rules S1-S4.
+Our final "All improvements" run is `lean2-2`: job folder
+`tasks/slack-clone-course/jobs/2026-12-21__21-09-55/`, app in its `artifacts/app/`, the spec it got in
+`spec-copies/lean2-2/`. It passes 218 of 218 spec rules, 59 of 59 probes and S1-S4, and leaks 0 of 16
+secrets, for $2.70. `lean2-1` (`2026-12-21__21-09-34`) is the second run of the same setup: 208 rules,
+56 probes, 2 of 4 security rules; its file upload is broken. Expect this spread between replays.
+`secure3-2` (`2026-12-21__20-50-39`) is a run of the earlier final setup (ledger and periodic checks on) on
+another copy of the spec (`m2-specs/gz2430-m4s3`) with the same scores as `lean2-2`; `secure3-1` is the
+other run of that setup (58 probes, 177 rules, 1 leak).
 `scoring/results-m4/runs.csv` lists every run with its setting, job folder and scores.
 
 - **Files changed or added:**
   - `mini-swe-agent/src/minisweagent/memory/` (Improvement 1: requirement ledger; milestone 4: the harness
-    updates it from every harness check)
+    updates it from every harness check. Switched off in the final setup: `enable_memory: false`)
   - `mini-swe-agent/src/minisweagent/verify/` (Improvement 2: submit gate and probes; milestone 4: no fixed
-    number of refusals, a harness check of the running cluster every 6 minutes and after every tenth of the
-    cost budget, a last check when the cost or time limit ends the run, 10 access-control probes; and, when
+    number of refusals, an optional harness check of the running cluster every few minutes
+    (off in the final setup: `check_every_minutes: 0`), a last check when the cost or time limit ends the run, 10 access-control probes (three of them extended on the evening of Dec 21: `leave` by a stranger, the replay of a deleted message, and subscribe from outside an invite-only workspace); and, when
     every probe passes at a submit, the gate runs the final checks in `/spec` itself (`verify/speccheck.py`)
     and does not accept the submit while they fail and time and budget remain)
   - `mini-swe-agent/src/minisweagent/checkpoint/` (Improvement 3: checkpoints; milestone 4: on a drop in
     passing probes the harness restores the best checked code and the agent must record the cause and retry;
     when a run ends at the cost or time limit and its last check passes at least two probes fewer than the
-    best check of the running cluster, the harness restores the code of that check, tests it from a clean
-    start and keeps the better of the two)
+    best periodic check, the harness restores the code of that check, tests it from a clean start and
+    keeps the better of the two. This last rule needs the periodic checks, so it is idle in the final setup)
   - `mini-swe-agent/src/minisweagent/compress/` (Improvement 4, new: old command output is shortened in the
     conversation sent to the model, except what the agent read from `/spec`. Switched off in the final
     setup: `compress_context: false`. The report gives the runs behind that decision.)
@@ -46,10 +51,8 @@ earlier spec without the access rules S1-S4.
     and the prices in the yaml; before this the cost read $0.00 on Bedrock and the $3 limit never applied.
     Nothing changes on OpenAI.)
   - `tasks/slack-clone-course/course-staff-files/final_task/environment/milestone-specs/milestone-4-specs/`
-    (the final spec: Genrui's milestone 2 spec with four access rules, S1 to S4, written into the stages
-    where those routes are built (B.1, B.4, C.2) and a check of them after C.2; source in
-    `m2-specs/gz2430-m4s3/`. Earlier versions used in the report's runs: `gz2430-m4` (file rule tightened
-    only), `gz2430-m4s` and `gz2430-m4s2` (S1 to S4 as a separate stage, after C.5 and after C.2))
+    (the final spec: Genrui's milestone 2 spec with the file-access rule tightened, the access rules S1-S4,
+    and a pointer to the next step at the end of each stage file; source in `m2-specs/gz2430-m4-sec/`)
   - `mini-swe-agent/tests/{memory,verify,checkpoint,compress}/` (unit tests), `scoring/` (run and scoring
     scripts), `red-team/`, `final_report/`, `spec-copies/`
 
@@ -70,6 +73,6 @@ earlier spec without the access rules S1-S4.
   ```
 
   The built app is in `tasks/slack-clone-course/jobs/<timestamp>/<trial>/artifacts/app/`.
-  The improvements need nothing from the person running: the agent's harness runs the checks, keeps the
-  ledger and saves the checkpoints by itself. With an AWS Bedrock key instead of an
+  The improvements need nothing from the person running: the agent's harness runs the checks
+  and saves the checkpoints by itself. With an AWS Bedrock key instead of an
   OpenAI key, the last line is `./run_student_bedrock.sh 4`; the setup is the same.

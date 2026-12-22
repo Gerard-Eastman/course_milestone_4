@@ -1,0 +1,6 @@
+switches: lean
+spec: gz2430-m4-sec
+platform: openai
+started: 2026-12-21 20:54:47
+job: jobs/2026-12-21__20-54-47
+

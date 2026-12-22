@@ -25,3 +25,5 @@ check_roles_1 also tests M0-1..M0-4 (foundation.md).
 - **A5** Me returns the token owner's UserObj, the same on every node.
 
 Check: bash /spec/roles/checks/check_roles_1.sh
+
+Next step, after this check shows 0 failed: A.2 workspaces, roles, join, channel create, `cat /spec/roles/roles-2.md`. Do not skip it, whatever a harness message lists.

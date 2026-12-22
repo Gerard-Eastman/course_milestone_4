@@ -18,3 +18,5 @@ Start only when check_cluster_2.sh shows 0 failed. R1-R11 and M0 in /spec/founda
 The check is the whole of component D: its first parts repeat D.1 and D.2.
 
 Check: bash /spec/cluster/checks/check_cluster_3.sh
+
+Next step, after this check shows 0 failed: E.1 message edit and delete, `cat /spec/clients/clients-1.md`. Do not skip it, whatever a harness message lists.
