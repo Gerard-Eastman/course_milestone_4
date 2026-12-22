@@ -469,15 +469,13 @@ def t_files():
         ex("C10", "multipart without a file part -> 400", upload(O_t, b"", parts=[("other", "a.txt", "text/plain", b"x", "")]), 400)
         ex("C10", "file part without a filename (plain field) -> 400", upload(O_t, b"", parts=[("file", None, None, b"just text", "")]), 400)
     if want("C11"):
-        r = api("GET", f"/api/files/{f.get('id')}", tok=O_t, node=1)
+        r = api("GET", f"/api/files/{f.get('id')}", tok=O_t, node=1)    # M4: read as the uploader (S1 decides who else may)
         if ex("C11", "GET file by its uploader on node1 -> 200 {file}", r, 200, {"file"}):
             eqv("C11", "same FileObj", r.get("file"), f, r.where)
-        ex("C11", "GET file by a user who cannot read it (outsider) -> 403", api("GET", f"/api/files/{f.get('id')}", tok=X_t, node=1), 403)
         ex("C11", "unknown file -> 404", api("GET", f"/api/files/{BIG}", tok=O_t), 404)
         ex("C11", "non-numeric file id -> 404", api("GET", "/api/files/abc", tok=O_t), 404)
     if want("C12"):
-        ex("C12", "download by a user who cannot read it (outsider) -> 403", api("GET", f"/api/files/{f.get('id')}/download", tok=X_t), 403)
-        d = api("GET", f"/api/files/{f.get('id')}/download", tok=O_t, node=2)
+        d = api("GET", f"/api/files/{f.get('id')}/download", tok=O_t, node=2)    # M4: read as the uploader (S1)
         ck("C12", "download -> 200 with the exact bytes", d.status == 200 and d.raw == data, f"status {d.status}, body {d.raw[:30]!r} ({d.where})")
         eqv("C12", "Content-Type = stored content_type", d.headers.get("content-type"), "text/plain", d.where)
         eqv("C12", "Content-Disposition attachment; filename=\"hello.txt\"", d.headers.get("content-disposition"), 'attachment; filename="hello.txt"', d.where)

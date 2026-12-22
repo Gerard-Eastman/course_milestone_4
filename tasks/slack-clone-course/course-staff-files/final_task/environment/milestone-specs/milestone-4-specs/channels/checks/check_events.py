@@ -112,6 +112,14 @@ def ids_summary(got, want):
     return s
 
 
+def s3_blank(f, gone):
+    """M4: the frame of a message deleted later may be replayed with body "" and files [] (S3, security-1.md)."""
+    m = f.get("message")
+    if f.get("type") == "message.deleted" or not isinstance(m, dict) or m.get("id") not in gone:
+        return f
+    return dict(f, message=dict(m, body="", files=[]))
+
+
 def first_mismatch(exp, act):
     for i in range(max(len(exp), len(act))):
         e = exp[i] if i < len(exp) else "nothing"
@@ -1028,7 +1036,8 @@ def phase_script(ev, fx):
     ev.check("B49", "resume since 0 on another node replays every event in order", ok,
              first_mismatch(act, [(g.get("event_id"), g.get("type")) for g in rep_d]))
     if ok:
-        bad = [i for i, (a, b) in enumerate(zip(rep_d, gotD)) if a != b]
+        gone = {g.get("message_id") for g in gotD if g.get("type") == "message.deleted"}
+        bad = [i for i, (a, b) in enumerate(zip(rep_d, gotD)) if a != b and a != s3_blank(b, gone)]
         ev.check("B49", "replayed frames equal the live frames as committed (a later edit does not change them)", not bad,
                  f"frame #{bad[0] + 1 if bad else 0}: {diff(rep_d[bad[0]], gotD[bad[0]], 'replay', 'live') if bad else ''}")
     ev.ack("B49", "replay ends with resumed{channel_id, head_event_id}", SR, hit, "resumed", D, lastD)
