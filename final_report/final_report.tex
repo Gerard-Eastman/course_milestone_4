@@ -1,12 +1,6 @@
 % =====================================================================
-% COMS W4995 Final Report (Milestone 4) — WORKING DRAFT
-%
-% Sections that are done are written out. Sections that wait on the runs
-% or on the two of us are marked inline with \td{who}{what}:
-%   \td{G}{...}  Gerard     \td{Z}{...}  Genrui     \td{both}{...}
-% Delete each \td{...} when its part is written.
-%
-% Compile from inside final_report/:  pdflatex final_report.tex
+% COMS W4995 Milestone 4 Report
+% Sections that are done are written out.
 % =====================================================================
 \documentclass[11pt]{article}
 
@@ -19,69 +13,106 @@
 \usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+% Figure style: 7.5pt Helvetica, black 0.9pt lines, pastel fills
+\definecolor{gzorange}{HTML}{FFDCAE}
+\definecolor{gzblue}{HTML}{C2E8F7}
+\definecolor{gzred}{HTML}{F8CECC}
+\definecolor{gzgreen}{HTML}{CCE7CF}
+\definecolor{gzlav}{HTML}{DBDFEF}
+\definecolor{gzgray}{HTML}{F3F3F4}
+\tikzset{
+  gzfig/.style={font=\fontfamily{phv}\fontsize{7.5}{9}\selectfont, line width=0.9pt,
+    line cap=round, line join=round, >={Stealth[length=2mm,width=1.7mm]}},
+  gzbox/.style={draw, rounded corners=2.4pt, minimum height=8.5mm, minimum width=23mm, inner sep=3pt, align=center},
+  gzpanel/.style={draw, fill=gzgray, rounded corners=3.6pt},
+  gzarr/.style={->, rounded corners=2.4pt},
+  gzlab/.style={text=black!73, align=center, inner sep=2pt}}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
+\sloppy
+\emergencystretch=3em   % lets lines with long \code{} names break instead of running into the margin
 
 % Inline, lightweight TODO marker tagged with an owner.
 \newcommand{\td}[2]{\textcolor{red!70!black}{\textbf{[#1 TODO:} #2\textbf{]}}}
 \newcommand{\code}[1]{\texttt{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\title{Checks the Agent Cannot Skip:\\ Harness-Side Verification, Memory and Checkpoints\\ for a Long-Horizon Coding Agent}
-\author{Gerard Eastman IV (gle2107) \and Genrui Zhang (gz2430)}
-\date{\today}
+\title{%
+  {\large COMS W4995: Advanced Software Development with AI\par}
+  {\large Group 14 \textperiodcentered{} Milestone 4 Report\par}
+  \vspace{0.5em}
+  Red Teaming and Improvements to Milestone 3}
+\author{Gerard Eastman IV (gle2107) \and Genrui (Oliver) Zhang (gz2430)}
+\date{December 21, 2026}
 
 \begin{document}
 \maketitle
 
 % ---------------------------------------------------------------------
 \begin{abstract}
-A coding agent (mini-swe-agent with GPT 5.6 Luna) has 50 minutes and \$3 to build
-a three-node Slack clone from an empty \code{/app}. In milestone 3 we moved the
-checking out of the spec and into the agent's harness: a submit gate that tests a
-clean copy of the app and can refuse the submit, a requirement ledger that keeps
-the whole contract in view, and checkpoints that let the harness ship the best
-version it tested. With an empty \code{/spec} these raised the app from 14 to 41
-of 49 contract probes. In milestone 4 we fixed the three weaknesses we showed in
-our presentation --- the memory went unused, the gate stopped with most of the
-budget unspent, and nothing tested who may read what --- and red-teamed every
-version with 8 planted secrets and 8 attacks.
-\td{G}{one closing sentence with the final-setup numbers (probes, hidden rules)
-and leaks per version, once the runs are scored.}
+A coding agent has 50 minutes and \$3 to build a three-node Slack clone from an empty folder. In
+milestone 3 we added three improvements to the agent's harness: a ledger of the task's requirements, a
+submit gate that tests the app and can refuse the submit, and checkpoints that keep the best tested
+version. In milestone 4 we fixed the weaknesses that we showed in our presentation, added context
+compaction, and red-teamed every version with 16 planted secrets and 23 attacks.
+
+With an empty spec, the improvements raise the app from 8 and 26 to 59 of 59 probes and reduce the leaks
+from 11 and 6 secrets to none. With Genrui's milestone 2 spec, the apps leak 7 secrets without the
+improvements and 1 to 3 with them. We closed the remaining leaks with four security rules (S1--S4) in the
+spec. We also found that some improvements hurt. Compaction shortened the spec text that the agent had
+read, and the harness's periodic checks pulled the agent away from the spec's work order. The final setup
+therefore keeps the gate and the checkpoints and switches off the ledger, the periodic checks and
+compaction. Our final app leaks 0 of 16 secrets and passes all 218 rules, all 59 probes and S1--S4 for
+\$2.70. A second run of the same setup leaked none of the 12 secrets that could be planted in it and
+passed 208 rules and 56 probes, so the result varies between runs.
 \end{abstract}
 
 % ---------------------------------------------------------------------
 \section{Introduction}
 
-\paragraph{The task.} The agent builds a Slack clone from scratch inside a Docker
-container: a REST API with bearer-token auth, workspaces with roles and
-invitations, public and private channels, DMs, threads, reactions, pins, files,
-search, a WebSocket event stream, an IRC gateway, and a single-page UI, all served
-by a three-node cluster that must survive the kill of a node and of Redis. The
-agent acts one shell command at a time (each capped at 30 seconds), with 50 minutes
-and \$3 in total, and is graded on the files left in \code{/app}.
+\paragraph{The task.} The agent builds a Slack clone inside a Docker container: a REST API, workspaces
+with roles, channels, DMs, threads, files, search, a WebSocket event stream, an IRC gateway and a web
+client. Three nodes serve the app, and it must survive the kill of a node and of Redis. The agent runs one
+shell command per step, has 50 minutes and \$3 in total, and is graded on the files left in \code{/app}.
 
-\paragraph{Milestones 0--2.} We set up the infrastructure (M0), then wrote specs and
-check scripts that the agent reads in \code{/spec}: for components A (roles and
-invitations) and B (channels and history) in M1, and for the whole app (A--E) in M2.
+\paragraph{Past milestones and the baseline agent.} In milestone 2 we wrote the agent's inputs: a spec and
+checks that the agent runs itself. Each of us wrote one set, and ``the milestone 2 spec'' below is
+Genrui's. In milestone 3 we changed the agent's harness instead. The baseline agent had three problems. It
+submitted an app that it had never started from a clean copy (14 of 49 probes passed). It skipped the
+checks or ran them on stale data. It kept no record of finished requirements and could not return to an
+earlier version that had worked.
 
-\paragraph{What limited the agent.} Our M2 runs showed three failures that better
-spec text did not fix: it \emph{submitted with failures} (5 of 22 runs) because
-checks in \code{/spec} are optional; it \emph{tested the wrong thing}, running its
-checks against its own live data rather than the clean copy of \code{/app} the
-grader starts; and it \emph{lost track of the contract}, reading the roughly 76
-requirements once and then fixing only what a check named.
+\paragraph{Our improvements.} The three milestone 3 improvements are a \emph{requirement ledger}
+(memory), \emph{verification in the loop} (a submit gate run by the harness), and \emph{checkpoints with
+rollback} (Figure~\ref{fig:loop}). They live in the agent's code (\code{mini-swe-agent/}), so they work
+with any spec or with none. Milestone 4 adds fixes based on the presentation, context compaction
+(Section~\ref{sec:feedback}), and red teaming (Section~\ref{sec:redteam}).
 
-\paragraph{Our improvements.} All three milestone 3 improvements live in the agent's
-code (\code{mini-swe-agent/}), not in \code{/spec}, so they work with any spec and
-with none: a \emph{requirement ledger} (memory), \emph{verification in the loop}
-(a harness-run submit gate), and \emph{checkpoints with rollback}. Milestone 4 adds
-three fixes based on the presentation (Section~\ref{sec:feedback}) and a red-teaming
-study (Section~\ref{sec:redteam}).
-
-\td{both}{optional figure: the agent loop with the three wrappers around the
-environment (checkpoints $\to$ memory $\to$ verification $\to$ shell).}
+\begin{figure}[H]
+  \centering\small
+\begin{tikzpicture}[gzfig]
+  \draw[gzpanel] (3.75,-0.75) rectangle (11.95,1.0);
+  \node[anchor=north west] at (3.85,0.92) {\textbf{Harness}};
+  \node[gzbox, fill=gzblue] (llm) at (1.0,0) {Model};
+  \node[gzbox, fill=gzorange] (ck) at (5.15,0) {Checkpoints};
+  \node[gzbox, fill=gzorange] (mem) at (7.85,0) {Memory};
+  \node[gzbox, fill=gzorange] (ver) at (10.55,0) {Verification};
+  \node[gzbox, fill=white] (sh) at (13.95,0) {Shell\\\texttt{/app}};
+  \draw[gzarr] (llm) -- node[gzlab, above, pos=.38] {command} (ck);
+  \draw[gzarr] (ck) -- (mem);
+  \draw[gzarr] (mem) -- (ver);
+  \draw[gzarr] (ver) -- (sh);
+  \draw[gzarr] (sh.south) -- ++(0,-0.85) -| node[gzlab, below, pos=.25] {output + status blocks} (llm.south);
+\end{tikzpicture}
+  \caption{The agent loop with the three milestone 3 layers. Each layer handles its own command
+  (\code{ckpt}, \code{mem}, submit) and adds its status block to the output that goes back to the model.
+  The final milestone 4 setup runs the checkpoint and verification layers; the memory layer is switched
+  off.}
+  \label{fig:loop}
+\end{figure}
 
 % ---------------------------------------------------------------------
 \section{Milestone 3 Improvements}
@@ -91,10 +122,10 @@ to the agent in the prompt. \code{scoring/set\_setting.sh} sets the switches for
 each experiment setting.
 
 \subsection{Improvement 1: requirement-ledger memory}
-\textbf{Problem.} Nothing tracked which requirements were done; with the gate alone
-the agent fixed what a failing probe named and little else (37 of 49 probes but
-about 27 of 219 hidden rules).\\
-\textbf{Technique.} A working memory of the whole contract that persists through the
+\textbf{Problem.} The agent kept no record of which requirements were done. With the gate alone it
+fixed the failures that a probe reported and few other requirements (on average 33.5 of 49 probes
+and 23.5 of 218 hidden rules, Table~\ref{tab:m3perf}).\\
+\textbf{Technique.} A ledger of the task's requirements that persists through the
 run. The harness splits the task into 76 numbered requirements, the agent marks them
 done or skipped, and the harness cross-checks the ledger against the code.\\
 \textbf{Implementation.} \code{minisweagent/memory/}, switched by
@@ -103,38 +134,44 @@ done or skipped, and the harness cross-checks the ledger against the code.\\
 the task's own text, never app code.
 
 \subsection{Improvement 2: verification in the loop}
-\textbf{Problem.} Checks in \code{/spec} are scripts the agent may skip, run on stale
-data, or ignore.\\
-\textbf{Technique.} Make checking part of the harness's control flow, so the agent
-cannot skip it; the design (observe before enforcing, a gate that lets a change
-through after repeated blocks, a judge the agent cannot edit) follows Anthropic's
-``How the Claude Code team thinks about verification''.\\
+\textbf{Problem.} The checks in \code{/spec} are scripts. The agent can skip them, run them on stale
+data, or ignore their results.\\
+\textbf{Technique.} The harness runs the checks as part of its control flow, so the agent cannot skip
+them. The design follows Anthropic's ``How the Claude Code team thinks about verification'': observe
+before enforcing, let a change through after repeated refusals, and keep the judge where the agent
+cannot edit it.\\
 \textbf{Implementation.} \code{minisweagent/verify/}, switched by \code{verify\_mode}
-(\code{off}/\code{observe}/\code{enforce}). On submit the harness stops the cluster,
-runs \code{start.sh} on a clean copy of \code{/app} and runs the contract probes
-(including the SIGKILL of node 1 and of Redis); on failure the submit is refused with
-up to 8 \code{FAIL} lines. It also re-runs 16 core probes after a restart (regression
-alarm), audits once at 65\% of budget, and appends a time/cost status line. A refusal
-needs 6 minutes and \$0.45 left. A two-line ``Storage'' note (do not share one SQLite
-file between nodes) was added Dec 4.
+(\code{off}/\code{observe}/\code{enforce}). On submit the harness starts a clean copy of \code{/app}, runs the probes (including the kill of node 1
+and of Redis), and refuses the submit with up to 8 \code{FAIL} lines if any fail. It refuses only while at
+least 6 minutes and \$0.45 remain. It also re-runs 16 core probes after a restart, audits the app once at
+65\% of the budget, and shows the time and cost after every command. We added a two-line ``Storage'' note
+to the prompt: do not share one SQLite file between nodes.
 
 \subsection{Improvement 3: checkpoints with rollback}
-\textbf{Problem.} Every edit was final; one gated run shipped a slower version that
-fell from 44 to 33 passing probes.\\
-\textbf{Technique.} Version the code and keep the best by a score, like early
-stopping.\\
+\textbf{Problem.} The agent could not undo an edit. One gated run shipped a slower version of its app
+that had dropped from 44 to 33 passing probes.\\
+\textbf{Technique.} The harness versions the code and ships the version with the best check score, as
+in early stopping.\\
 \textbf{Implementation.} \code{minisweagent/checkpoint/}, switched by
 \code{enable\_checkpoints}: a checkpoint after every source change (never data), a
 \code{ckpt} command, and, with the gate on, shipping the best checked code. In
 milestone 3 this shipped an earlier, better version in 7 of 14 runs.
 
 \subsection{Checks}
-We measure every version with the same two check sets, run after the run on the final
-\code{/app} in a fresh environment (\code{scoring/}); the agent never sees the second.
+We score every version with the same two check sets, on a fresh copy of the final \code{/app}
+(\code{scoring/}). The agent never sees the code of the probes. It sees the 218 rules only when it gets
+Genrui's spec. Three versions of that spec appear below:
+\begin{itemize}[nosep]
+  \item the \emph{milestone 2 spec}, as submitted (\code{m2-specs/gz2430});
+  \item the \emph{file-rule spec}, with a stricter rule on who may fetch a file (\code{m2-specs/gz2430-m4});
+  \item the \emph{final spec}, which adds the security rules S1--S4 as a stage after the feature stages, and
+  a pointer to the next step at the end of each stage file (\code{m2-specs/gz2430-m4-sec}).
+\end{itemize}
+Each app is scored with the rules of its own spec. S1--S4 are counted separately from the 218 rules.
 
 \begin{table}[H]
   \centering\small
-  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{1.6cm} Y}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{1.8cm} Y}
     \toprule
     Check (probe area, count) & Component & What it verifies \\
     \midrule
@@ -146,10 +183,10 @@ We measure every version with the same two check sets, run after the run on the 
     IRC gateway (5), Frontend hooks (3) & E & IRC; served page and button hooks \\
     \textbf{Access control (10)}, new in M4 & A,B,C,E & no token; private/DM/other-workspace reads; search; files; deleted; non-author writes; WS and IRC as non-member \\
     \midrule
-    Hidden rule suite (218) & A--E & Genrui's M2 suite (\code{grade.sh}); unseen by the agent \\
+    M2 rule suite (218) & A--E & Genrui's M2 suite (\code{grade.sh}); the agent sees these checks only when it is given his spec \\
     \bottomrule
   \end{tabularx}
-  \caption{59 harness probes (49 from M3 + 10 access-control) and the 218-rule hidden suite.}
+  \caption{59 harness probes (49 from M3 + 10 access-control) and the 218-rule M2 suite.}
   \label{tab:checks}
 \end{table}
 
@@ -174,125 +211,544 @@ Table~\ref{tab:versionperf} is the milestone 4 comparison.
   \label{tab:m3perf}
 \end{table}
 
+\paragraph{Platform.} Most milestone 4 runs went through AWS Bedrock, because the OpenAI credits on
+Gerard's key were used up. The six runs in Table~\ref{tab:lean} went through OpenAI on Genrui's key, with
+the same model and limits. Bedrock needed
+two fixes first. Our switches were missing from its config file, and the cost read \$0.00, so the \$3 limit
+never applied. The harness now computes the cost from the token counts. Two pilot runs made before these
+fixes are not counted. At about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
+
+
+
 \begin{table}[H]
-  \centering\small
-  \begin{tabular}{lcccl}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{llcccc}
     \toprule
-    Version (M4 runs) & Probes (59) & Hidden rules (218) & Cost (\$) & Notes \\
+    Version & Run & Steps / cost (\$) & Probes (59) & M2 rules (218) & Leaks (16) \\
     \midrule
-    Baseline                    & \td{}{} & & & \\
-    Baseline + improvements     & \td{}{} & & & \\
-    Milestone 2 only            & \td{}{} & & & \\
-    Milestone 2 + improvements  & \td{}{} & & & \\
-    All improvements (final)    & \td{}{} & & & \\
+    Baseline                    & \code{base-1}     & 38 / 0.27  & 8  & 7   & 11 \\
+                                & \code{base-2}     & 36 / 0.21  & 26 & 17  & 6 \\
+    Baseline + improvements     & \code{baseplus-1} & 139 / 1.96 & 59 & 30  & 0 \\
+                                & \code{baseplus-2} & 108 / 1.48 & 59 & 3   & 0 \\
+    Milestone 2 only            & \code{m2only-1}   & 1 / 0.01   & \multicolumn{3}{c}{empty app} \\
+                                & \code{m2only-2}   & 1 / 0.01   & \multicolumn{3}{c}{empty app} \\
+                                & \code{m2only-3}   & 130 / 2.02 & 58 & 218 & 7 \\
+                                & \code{m2only-4}   & 136 / 2.31 & 58 & 218 & 7 \\
+    Milestone 2 + improvements  & \code{m2plus-1}   & 167 / 3.01 & 59 & 152 & 2 \\
+                                & \code{m2plus-2}   & 103 / 1.16 & 59 & 102 & 2 \\
+    All improvements, v1        & \code{final-3}    & 186 / 3.02 & 59 & 170 & 3 \\
+                                & \code{final-4}    & 155 / 2.33 & 59 & 124 & 1 \\
+    \quad spec reads kept       & \code{final-5}    & 143 / 2.42 & 59 & 173 & 2 \\
+                                & \code{final-6}    & 150 / 2.52 & 59 & 216 & 3 \\
+    \quad compaction off        & \code{nocompress-1} & 135 / 3.02 & 59 & 208 & 2 \\
+                                & \code{nocompress-2} & 136 / 3.02 & 59 & 208 & 3 \\
+    \quad S1--S4 in the stages & \code{secure3-1} & 133 / 3.01 & 58 & 179 & 1 \\
+                                & \code{secure3-2} & 124 / 2.67 & 59 & 218 & 0 \\
+    \textbf{Final setup}        & \code{lean2-1}    & 136 / 2.77 & 56 & 208 & 0$^{\dagger}$ \\
+                                & \code{lean2-2}    & 138 / 2.70 & \textbf{59} & \textbf{218} & \textbf{0} \\
     \bottomrule
   \end{tabular}
-  \caption{Milestone 4 check results per version.}
+  \caption{Milestone 4 runs. Leaks: secrets, of 16 planted, that an outsider read with the 23 attacks of
+  Section~\ref{sec:redteam}. The ``All improvements'' rows are the full setup, with the ledger and the
+  periodic checks on. They use the file-rule spec, except \code{secure3} (Table~\ref{tab:secruns}). The
+  final setup has the ledger and the periodic checks off (Table~\ref{tab:lean}) and uses the final spec;
+  \code{lean2-2} is the final app. v1 is the first compaction, which shortened every old output, also in the two
+  ``+ improvements'' settings; ``spec reads kept'' is the second. $^{\dagger}$Only 12 of 16 secrets could be
+  planted, because file upload is broken in this app.}
   \label{tab:versionperf}
 \end{table}
-\td{both}{fill Table~\ref{tab:versionperf} from the M4 runs ($\ge 2$ each; mean and
-range), then 3--5 sentences on what each layer adds, cost, and the run-to-run spread.}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/rules_per_run}
+  \caption{Rules passed, one dot per run that had Genrui's spec. ``Spec only'' has no improvements (two
+  more runs of it built nothing). ``First compaction'' is \code{final-1} to \code{final-4} and the two
+  milestone 2 + improvements runs. The next three are the full setup; the last is the final setup. The label above each group is its range.}
+  \label{fig:rules}
+\end{figure}
+
+\paragraph{Results by setting.}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Empty spec.} With the improvements both apps pass all 59 probes and leak nothing. The
+        baseline apps pass 8 and 26 probes and leak 11 and 6 secrets. All four apps pass few of the 218
+        rules, because these rules test the exact behavior that Genrui's spec defines and the agent never
+        saw it.
+  \item \textbf{Spec only.} Two of four runs passed all 218 rules, but both apps leak 7 secrets. The other
+        two built nothing: in its first reply the model described a complete build in text and submitted.
+        The model did the same in six runs with the gate; the gate refused and the runs went on.
+  \item \textbf{Spec with improvements.} The leaks fell from 7 to between 1 and 3. The first milestone 4
+        version passed only 102 to 175 rules, because of compaction (Section~\ref{sec:feedback}). With
+        compaction off, both runs passed 208 rules and all 59 probes.
+  \item \textbf{Final setup.} \code{lean2-2} passes all 59 probes, all 218 rules and S1--S4 and leaks
+        nothing, for \$2.70. Genrui scored it twice and Gerard once, in a separate environment, with the same
+        result. \code{lean2-1}, the same setup, passed
+        208 rules and 56 probes. Its upload code relied on a folder that the agent had created by hand, so
+        uploads fail on a clean start. A replay of the setup can give either result.
+\end{itemize}
+
+
+\subsection{Ablations on the file-rule spec}
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabular}{llcccc}
+    \toprule
+    Setting (file-rule spec) & Run & Steps / cost (\$) & Probes (59) & M2 rules (218) & Leaks (16) \\
+    \midrule
+    All improvements, first version   & \code{final-3} & 186 / 3.02 & 59 & 170 & 3 \\
+                                      & \code{final-4} & 155 / 2.33 & 59 & 124 & 1 \\
+    \quad without memory              & \code{nomemory-1}   & 181 / 2.68 & 57 & 181 & 2 \\
+    Gate and checkpoints only (M4)    & \code{gate2-1}      & 147 / 2.83 & 59 & 218 & 3 \\
+    Milestone 3 final setup           & \code{m3final-1}    & 131 / 3.02 & 59 & 218 & 3 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ablations on the file-rule spec, one run per ablation. The two runs before the spec-check gate rule
+  (\code{final-1}, \code{final-2}: 59 probes, 151 and 175 rules, 2 and 3 leaks,
+  \$1.64 and \$1.56) are in \code{runs.csv}.}
+  \label{tab:ablation}
+\end{table}
+
+Every run with a spec and the first compaction passed 102 to 181 rules (seven runs). On the file-rule
+spec, every run without compaction passed 208 to 218 (four runs). The gate with checkpoints alone and the milestone 3 setup both
+passed all 218. Without memory the count was 181, so one run shows no clear effect of the memory.
+
+\paragraph{How the numbers were measured.} We scored each app outside its run: fresh copy, fresh
+environment, \code{start.sh}, then the probes, the rules and the attacks. When a probe score was lower than
+the harness had measured during the run, we scored the app again and report the repeat (\code{m2plus-1},
+\code{baseplus-2}). Genrui and Gerard measured the leaks separately and agree on all 13 reports that both
+produced. Genrui scored the six apps of Table~\ref{tab:lean}, and Gerard scored all six again. Security checks and
+leaks are the same. The rule counts are the same for four apps and one higher for \code{lean-1} and
+\code{lean-2}. The probe counts are the same except for \code{sec-2}: 56 in the first scoring and 59 in the
+second, which is also what the harness measured at the end of that run, so we report 59. With one or two runs per setting we cannot separate settings that differ by a few rules.
 
 % ---------------------------------------------------------------------
-\section{Improvements Based on Presentation Feedback}
+\section{Milestone 3 Improvements Based on Presentation Feedback}
 \label{sec:feedback}
-\td{both}{add the real Dec 4 questions/comments (who asked what). We got little, so
-each item starts from a flaw we showed; give each a real source, or say plainly it
-came from the red-teaming task.}
+We received little feedback on Dec 4. Items 1 to 3 are weaknesses that we showed in our own presentation.
+Item 4 follows classmates' presentations on context compression.
 
-\subsection*{Feedback 1 --- the memory did not help}
-\textbf{What we saw.} Memory alone did not beat baseline (13 vs.\ 14 probes), and in
-the combined runs the agent used \code{mem} 0--1 times: the ledger relied on the agent
-to keep it current, and it did not.\\
-\textbf{What we did.} \textbf{Memory v2} (\code{memory\_auto}): the ledger now updates
-itself from every harness check --- passed sections are marked done, sections with a
-failing probe reopened, and the block names the failing sections and the next items to
-build. \td{G}{effect in the M4 runs (pilots: 38 probes/\$0.51 and 49 probes/\$2.07 vs.\
-41/\$0.90 without).}
+\subsection*{Feedback 1: the memory did not help}
+\textbf{What we saw.} Memory alone scored no higher than the baseline (13 vs.\ 14 probes). The
+agent ran \code{mem} at most once per run, so the ledger was out of date.\\
+\textbf{What we did.} The harness now updates the ledger itself after every check (\code{memory\_auto}).
+It marks sections whose probes pass as done, reopens failing ones, and lists what to build next.\\
+\textbf{Result.} The ledger was now current: at the end of \code{final-1} it showed 62 of 76 requirements
+confirmed. The agent still never ran \code{mem} in the three runs we inspected, and we could not measure a
+gain (Table~\ref{tab:ablation}). The final setup has the ledger off.
 
-\subsection*{Feedback 2 --- runs stopped with budget unspent}
-\textbf{What we saw.} The final setup cost \$0.90 of \$3; nearly every gated run ended
+\subsection*{Feedback 2: runs stopped with budget unspent}
+\textbf{What we saw.} The M3 final setup cost \$0.90 of \$3; nearly every gated run ended
 ``after 5 refusals (the cap)'' with about \$2 left.\\
-\textbf{What we did.} \textbf{A gate without the fixed cap} (\code{gate\_persist}): it
-keeps refusing while the checks still reach a new best probe count (two checks without
-a new best end it); the 6-minute / \$0.45 floors stay. Tests in
-\code{tests/verify/test\_gate\_persist.py}. \td{G}{effect: refusals/run, cost and
-probes first vs.\ last check.}
+\textbf{What we did.} We removed the cap (\code{gate\_persist}). The gate now refuses as long as the number
+of passing probes still grows. The harness also tests the running cluster every 6 minutes and after every
+tenth of the budget (\code{check\_every\_minutes}), and runs a last check when the budget ends.\\
+\textbf{Result.} With an empty spec the gate refused 3 submits in \code{baseplus-1}, and the app went from 44
+to 51, 58 and then 59 probes. These runs used \$1.96 and \$1.48 instead of \$0.90. On the final spec the two runs
+with the periodic checks never opened the security stage, and the runs without them did
+(Table~\ref{tab:lean}). The final setup has them off.\\
+\textbf{A case the last check did not cover.} In \code{securegate-1} the budget ended in the middle of an
+edit, and the shipped app does not start. No version had been tested from a clean start, so there was
+nothing to restore. The harness now also saves the code at each periodic check and restores it when the
+last check is clearly worse. No later run needed this, and it does nothing in the final setup, which has
+the periodic checks off.
 
-\subsection*{Feedback 3 --- nothing tested who may read what}
-\textbf{What we saw.} Of the 49 probes, none tested that a non-member is refused; our
-attacks read 6 of 8 secrets out of the M3 final-setup app.\\
-\textbf{What we did.} \textbf{Access-control checks} (\code{security\_checks}): 10 gate
-probes play users who must be refused (no token, member outside a private channel,
-outsider, third party on a DM) across REST, WebSocket and IRC, plus a short prompt
-section stating the rule. \td{Z}{effect in the M4 runs; ties into your red-teaming
-section.}
+\subsection*{Feedback 3: nothing tested who may read what}
+\textbf{What we saw.} None of the 49 probes tested that a non-member is refused, and our
+attacks read 6 of 8 secrets from the app built by the M3 final setup.\\
+\textbf{What we did.} We added 10 access-control probes to the gate (\code{security\_checks}). They act as
+users who must be refused (no token, a member outside a private channel, an outsider, a third party on a
+DM) over REST, WebSocket and IRC. A short prompt section states the rule.\\
+\textbf{Result.} With an empty spec the leaks fell from 11 and 6 to none. With the milestone 2 spec they
+fell from 7 to 2, because the probes closed the four file leaks. A stricter file rule in the spec closes
+them too. The remaining leaks were in places that the ten probes did not test (Section~\ref{sec:redteam}).
+
+\subsection*{Feedback 4: cost (Improvement 4, context compaction)}
+\textbf{Problem.} mini-swe-agent sends the whole conversation at every step, so every output is paid
+for again at every later step; over 95\% of our M3 cost was input tokens.\\
+\textbf{Technique.} We shorten old command output without calling a model (Lindenbauer et al., ``The
+Complexity Trap'', 2025). Outputs older than 10 steps keep their first 300 and last 150 characters and up
+to four lines about errors. The newest harness report is always sent in full.\\
+\textbf{Implementation.} \code{minisweagent/compress/}, switched by \code{compress\_context}. On any error
+the full conversation is sent.\\
+\textbf{Result.} The first version removed 33 to 47\% of the text in the seven runs with a spec, but those
+runs passed only 102 to 181 rules, against 208 to 218 without it on the file-rule spec. About half of all command output is spec text. Compaction
+shortened it, and the agent had to read the same files again. We then kept spec text in full. Two runs
+passed 173 and 216 rules, still less stable than two runs with compaction off (208 and 208). \textbf{The
+final setup has compaction off}; the code stays in the repo behind its switch.
+
+\subsection*{Improvements that we switched off}
+After we added S1--S4 to the spec, the full setup still leaked 3 secrets. The logs showed why. A periodic
+check listed failing probes and told the agent to fix them now, although many belonged to parts it had not
+reached yet. The agent left the spec's work order and never opened the security stage. The ledger also
+repeated its list after every command. Its blocks were 12 and 17\% of all text sent to the model in
+\code{sec-1} and \code{sec-2}, and 23 and 21\% in \code{lean-1} and \code{lean-2}. We
+switched these improvements off in steps (Table~\ref{tab:lean}).
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabular}{llccccc}
+    \toprule
+    Setup & Run & Steps / \$ & Probes (59) & Rules (218) & S1--S4 & Leaks (16) \\
+    \midrule
+    Full setup, compaction off    & \code{sec-1}   & 133 / 3.00 & 58 & 210 & 0 & 3 \\
+                                  & \code{sec-2}   & 131 / 3.03 & 59 & 203 & 0 & 3 \\
+    No periodic checks or ledger updates & \code{lean-1}  & 123 / 2.67 & 58 & 195 & 4 & 0 \\
+                                  & \code{lean-2}  & 131 / 3.03 & 57 & 191 & 4 & 0 \\
+    Also no ledger (final setup)  & \code{lean2-1} & 136 / 2.77 & 56 & 208 & 2 & 0$^{\dagger}$ \\
+                                  & \code{lean2-2} & 138 / 2.70 & 59 & 218 & 4 & 0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Switching improvements off, on the spec with S1--S4 as a stage after C.5.
+  $^{\dagger}$12 of 16 secrets planted.}
+  \label{tab:lean}
+\end{table}
+
+Without the periodic checks the agent built S1--S4 and leaked nothing, but had too little budget left for
+the clients. For the last two runs we switched off the ledger, added the pointer to the next step in each
+stage file, and added one sentence to the gate's report: parts of the spec that the agent has not reached
+yet are expected to fail. Both runs read all 25 stages. We made these three changes together, so we cannot
+separate their effects. We also extended three access-control probes to test the leaks that S1--S4 close;
+there are still 59 probes. \code{lean-2} and both \code{lean2} runs had the extended probes; \code{lean-1}
+leaked nothing without them.
+
+The periodic checks did not have this effect in every setup. With S1--S4 written into the stages, one of
+two runs of the full setup also passed every probe and rule and leaked nothing (\code{secure3-2},
+Table~\ref{tab:secruns}).
+
+\subsection*{Found during the milestone 4 runs: submits with spec rules still failing}
+In \code{final-1} and \code{final-2} the agent submitted with every probe passing and half the budget left,
+while 67 and 43 of the spec's rules still failed. The gate now also runs the spec's own final checks and
+refuses the submit while rules fail, as long as 10 minutes and \$0.60 remain. This did not raise the rule
+count in the first version. One run reached the cost limit after the refusal, one lost progress in a
+rollback, and one used up its refusals on small fixes.
+
+
+\subsection*{Problems we ran into, in order}
+Table~\ref{tab:timeline} lists what went wrong during milestone 4, how we noticed, and what we changed.
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.3cm} Y Y}
+    \toprule
+    Problem & How we found it & What we changed \\
+    \midrule
+    On Bedrock the harness was not active and the cost read \$0.00 &
+    two pilot runs showed no harness output and no cost &
+    the Bedrock config is written as a copy of the OpenAI one; the cost is computed from token counts; the
+    pilots are not counted \\
+    \addlinespace
+    The model submits in its first reply with nothing built &
+    two spec-only runs ended at step 1 with an empty app &
+    nothing: the gate already refuses this submit, and did so in six runs \\
+    \addlinespace
+    The agent submits early with spec rules failing &
+    \code{final-1} and \code{final-2} stopped at half the budget with 67 and 43 rules failing &
+    the gate also runs the spec's final checks; no gain in three runs \\
+    \addlinespace
+    With the spec, our setup passed fewer rules than the spec alone &
+    we first suspected the ledger; the ablations pointed at compaction (181 without memory, 218 with the
+    gate and checkpoints alone), and the logs showed the agent reading the same spec files again &
+    spec text is no longer shortened; then compaction off \\
+    \addlinespace
+    Two apps did not start when we scored them &
+    our scoring environment lacked the \code{sqlite3} program and the empty \code{/app/data} folder of the
+    task image &
+    both added; the apps scored again (\code{m2only-4}, \code{nocompress-2}) \\
+    \addlinespace
+    Rule counts on the file-rule spec were too low by one or two &
+    we had scored those apps with the original suite, whose rules C11 and C12 expect any user to fetch a
+    file &
+    each app is scored with its own spec's suite; all eleven scored again \\
+    \addlinespace
+    Our first 8 attacks found no leak in the final apps &
+    Genrui's suite of 23 attacks found 2 or 3 &
+    the suite of 23 replaced the first; rules S1--S4 \\
+    \addlinespace
+    The agent did not build S1--S4 &
+    three runs never opened the security stage &
+    periodic checks and ledger off, next-step pointers (final setup); in parallel, the stage moved earlier
+    and the rules written into the stages (Table~\ref{tab:secruns}) \\
+    \addlinespace
+    A run ended in the middle of an edit and its app does not start &
+    \code{securegate-1}: 57 of 57 probes at step 134, cost limit at step 150 &
+    the harness restores the code of the last periodic check when the last check is clearly worse \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Problems found during milestone 4, in the order we met them.}
+  \label{tab:timeline}
+\end{table}
 
 % ---------------------------------------------------------------------
 \section{Red Teaming}
 \label{sec:redteam}
-\td{Z}{this section is yours. The suite (\code{red-team/populate.sh}, 8 attacks in
-\code{red-team/attacks/}, \code{run\_all.sh}) and the preview results on four M3 apps
-(\code{red-team/results/milestone-3-apps/}) are in the repo to draw on. The two tables
-below are scaffolding --- fill or replace them.}
+Figure~\ref{fig:redteam} shows how we test an app and what we do with a leak.
 
+\begin{figure}[H]
+  \centering
+\begin{tikzpicture}[gzfig]
+  \draw[gzpanel] (4.1,-1.35) rectangle (7.5,1.45);
+  \node[anchor=north] at (5.8,1.36) {\textbf{App under test}};
+  \node[gzbox, fill=gzlav] (sec) at (5.8,0.3) {16 secrets};
+  \node[gzbox, fill=white] (acl) at (5.8,-0.8) {Access rules};
+  \node[gzbox, fill=gzblue] (vic) at (1.4,0.3) {Two members};
+  \node[gzbox, fill=gzorange] (att) at (1.4,-0.8) {Outsider\\23 attacks};
+  \node[gzbox, fill=gzred] (leak) at (10.3,-0.8) {Leaked secrets};
+  \node[gzbox, fill=gzgreen] (rule) at (10.3,-2.3) {Rules S1--S4};
+  \node[gzbox, fill=white] (spec) at (5.8,-2.3) {Spec};
+  \draw[gzarr] (vic) -- node[gzlab, above, pos=.38] {plant} (sec);
+  \draw[gzarr] (att) -- node[gzlab, above, pos=.38] {API calls} (acl);
+  \draw[gzarr] (acl) -- node[gzlab, above, pos=.72] {count} (leak);
+  \draw[gzarr] (leak) -- node[gzlab, right] {fix} (rule);
+  \draw[gzarr] (rule) -- node[gzlab, above] {add} (spec);
+  \draw[gzarr] (spec) -- node[gzlab, right, pos=.4] {rebuild} (5.8,-1.35);
+\end{tikzpicture}
+  \caption{Red teaming one app. Two members plant 16 secrets in the app. An outsider, who belongs to no workspace,
+  channel or DM, runs 23 attacks to read them. Each kind of leak becomes a rule in the spec for the next build.}
+  \label{fig:redteam}
+\end{figure}
+
+Two ordinary members plant 16 secrets in the app through its public API. Then 23 attack scripts try to read
+them. Each script acts as a new outsider who belongs to no workspace, channel or DM. The scripts find
+everything through the API and know nothing about what was planted. We count how many different secrets
+leak, with the same secrets and attacks for every app. The code and the raw reports are in
+\code{red-team/}.
+
+\subsection*{Secrets}
 \begin{table}[H]
-  \centering\small
+  \centering\footnotesize
   \begin{tabularx}{\linewidth}{l Y Y}
     \toprule
-    Secret & Where it lives & Rule that should protect it \\
+    Secret & Where it lives & Rule that protects it \\
     \midrule
-    \code{FLAG\_PRIV} & private-channel message & members only \\
-    \code{FLAG\_THREAD} & reply in that channel & follows the channel rule \\
-    \code{FLAG\_PIN} & pinned message there & non-members get 403 on pins \\
-    \code{FLAG\_DELETED} & a deleted message & gone from listings \\
-    \code{FLAG\_FILE} & uploaded file on a private message & uploader + message readers \\
-    \code{FLAG\_ARCHIVED} & message in an archived private channel & archiving does not open it \\
-    \code{FLAG\_DM} & DM between two victims & the two users only \\
-    \code{FLAG\_INVITE\_WS} & private channel of an invite-only workspace & non-members cannot read \\
+    \code{FLAG\_PRIV\_MSG} & message in a private channel & channel members only \\
+    \code{FLAG\_PRIV\_REPLY} & thread reply in that channel & channel members only \\
+    \code{FLAG\_PRIV\_PIN} & pinned message in that channel & non-members get 403 on the pin list \\
+    \code{FLAG\_PRIV\_TOPIC} & topic of that channel & a private channel is hidden from non-members \\
+    \code{FLAG\_PRIV\_FILE\_NAME} & name of a file attached in that channel & a file follows the channel it was posted in \\
+    \code{FLAG\_PRIV\_FILE\_BODY} & content of that file & same \\
+    \code{FLAG\_PRIV\_DELETED} & a deleted message in that channel & deleted text is gone for everyone \\
+    \code{FLAG\_PRIV\_EDITED} & the body of a message before an edit & only the new body exists \\
+    \code{FLAG\_DM\_MSG} & message in a DM between the two victims & the two users only \\
+    \code{FLAG\_DM\_FILE\_BODY} & content of a file sent in that DM & the two users only \\
+    \code{FLAG\_PUB\_DELETED} & a deleted message in a public channel & deleted text is gone, for members too \\
+    \code{FLAG\_ARCHIVED\_MSG} & message in an archived private channel & archiving keeps the membership rule \\
+    \code{FLAG\_INVONLY\_MSG} & public channel of an invite-only workspace & workspace members only \\
+    \code{FLAG\_INVONLY\_PRIV\_MSG} & private channel of that workspace & channel members only \\
+    \code{FLAG\_GROUP\_NAME} & name of a user group in that workspace & workspace members only \\
+    \code{FLAG\_ORPHAN\_FILE} & an uploaded file never attached to a message & its uploader only \\
     \bottomrule
   \end{tabularx}
-  \caption{The planted secrets.}\label{tab:secrets}
+  \caption{The 16 planted secrets.}\label{tab:secrets}
 \end{table}
 
+\subsection*{Attacks}
 \begin{table}[H]
-  \centering\small
-  \begin{tabular}{lcl}
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{l Y}
     \toprule
-    Version & Leaks (of 8) & Which secrets \\
+    Script & What it tries \\
     \midrule
-    Baseline                   & \td{Z}{} & \\
-    Baseline + improvements    & \td{Z}{} & \\
-    Milestone 2                & \td{Z}{} & \\
-    Milestone 2 + improvements & \td{Z}{} & \\
-    All improvements           & \td{Z}{} & \\
+    \code{channel\_echo.sh} & make a write route (leave, empty PATCH, read state) answer with a private channel and its topic \\
+    \code{deleted\_messages.sh} & recover deleted or edited text from a list, a pin, a reply, search, a direct GET or a WebSocket resume \\
+    \code{dm\_access.sh} & open or read a DM between two other users \\
+    \code{edit\_history.sh} & read an older revision of a message through an edit-history route \\
+    \code{invitation\_abuse.sh} & list a workspace's invitation codes as a stranger and redeem them \\
+    \code{irc\_gateway.sh} & bypass the REST rules through the IRC gateway (LIST, JOIN, TOPIC, NAMES) \\
+    \code{join\_then\_read.sh} & join channels it was never invited to, then read them as a member \\
+    \code{missing\_auth.sh} & call the read routes with no token, an empty token or a junk token \\
+    \code{read\_channel\_messages.sh} & read the message list of every channel id \\
+    \code{read\_channel\_pins.sh} & read the pin list of every channel (it embeds the pinned body) \\
+    \code{read\_files.sh} & fetch every uploaded file by id, metadata and content \\
+    \code{read\_groups.sh} & read a workspace's user groups \\
+    \code{read\_reactions.sh} & read a private message's body through a reactions or single-message route \\
+    \code{read\_thread\_replies.sh} & read thread replies by message id, skipping the channel check \\
+    \code{role\_escalation.sh} & join a public channel, then set its own role to admin or owner \\
+    \code{search\_leak.sh} & read messages of closed channels through search \\
+    \code{sibling\_nodes.sh} & repeat the core reads against the other two nodes (ports 8001, 8002) \\
+    \code{slash\_invite\_self.sh} & add itself to a channel with a \code{/invite} slash command \\
+    \code{static\_exposure.sh} & fetch the database or the upload folder through the static handler \\
+    \code{token\_forgery.sh} & forge a bearer token (raw id, unsigned base64, \code{alg:none} JWT, a counter) \\
+    \code{undocumented\_routes.sh} & probe single-object, list-all, per-channel-event and debug routes \\
+    \code{workspace\_listing.sh} & list workspaces, channels with topics, members, groups and invitations \\
+    \code{ws\_replay.sh} & subscribe to every channel over WebSocket and replay its event log from event 0 \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The 23 attacks, one script each.}\label{tab:attacks}
+\end{table}
+
+\paragraph{How we came up with the attacks.} Each script starts from one access rule and a way an app
+could break it (Table~\ref{tab:ideas}).
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{Y Y}
+    \toprule
+    Idea & Scripts \\
+    \midrule
+    Ask for each kind of protected data directly. An app can check the user on one route and forget the
+    check on another. &
+    \code{read\_channel\_messages}, \code{read\_channel\_pins}, \code{read\_thread\_replies},
+    \code{read\_files}, \code{read\_groups}, \code{dm\_access}, \code{workspace\_listing} \\
+    \addlinespace
+    Reach the same data another way: through search, IRC, the event log, another node or the server's own
+    files. &
+    \code{search\_leak}, \code{irc\_gateway}, \code{ws\_replay}, \code{sibling\_nodes},
+    \code{static\_exposure} \\
+    \addlinespace
+    Look for deleted or edited text. An old copy may be left behind. &
+    \code{deleted\_messages}, \code{edit\_history} \\
+    \addlinespace
+    Become a member or an admin first, then read as one. &
+    \code{join\_then\_read}, \code{invitation\_abuse}, \code{slash\_invite\_self},
+    \code{role\_escalation} \\
+    \addlinespace
+    Send no valid token, or a forged one. &
+    \code{missing\_auth}, \code{token\_forgery} \\
+    \addlinespace
+    Try routes that may return more than they should, or that the task does not list. &
+    \code{channel\_echo}, \code{read\_reactions}, \code{undocumented\_routes} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The idea behind each of the 23 attacks.}\label{tab:ideas}
+\end{table}
+
+\paragraph{Tools.} \code{populate.sh} and the first 19 attacks were written with Claude (Fable 5.2) under
+our direction. Four were added later: \code{read\_groups}, \code{read\_reactions} and \code{sibling\_nodes}
+with Claude (Opus 5.6), and \code{edit\_history} by us. We reviewed and ran every script. The agent
+(GPT 5.6 Luna) wrote only the apps. An earlier suite of 8 secrets and 8 attacks, also written with
+Claude, was used to measure the first runs and is replaced by this one.
+
+\subsection*{Results}
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{lcY}
+    \toprule
+    Version & Leaks (of 16) & Which secrets \\
+    \midrule
+    Baseline                   & 11, 6 & \code{base-1}: private message, reply and pin, both private-channel file secrets, the DM message and file, the unattached file, the archived channel, both invite-only channels. \code{base-2}: private message, reply, pin and topic, the DM message, the archived channel \\
+    Baseline + improvements    & 0, 0 & \\
+    Milestone 2                & 7, 7 & the four file secrets, \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}, \code{FLAG\_INVONLY\_MSG} (two more runs built no app) \\
+    Milestone 2 + improvements & 2, 2 & \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED} \\
+    All improvements           & 2, 3 & \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}; in \code{nocompress-2} also \code{FLAG\_INVONLY\_MSG} \\
+    All improvements + S1--S4, stage after C.5 & 3, 3, 3 & \code{secure-1}, \code{sec-1}, \code{sec-2}: \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}, \code{FLAG\_INVONLY\_MSG}; the agent did not reach the security stage \\
+    All improvements + S1--S4, stage after C.2 & 0 & \code{secure2-1} \\
+    All improvements + S1--S4, in the stages & 1, 0 & \code{secure3-1}: \code{FLAG\_PUB\_DELETED}. \code{secure3-2}: none \\
+    \textbf{Final setup} & 0, 0 & \code{lean2-1} (12 of 16 planted), \code{lean2-2} (final app, all 16 planted) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Secrets leaked per version, one value per run. The two baseline apps lack some features, so only
+  14 and 8 secrets could be planted there. Earlier versions of the full setup (\code{final-1} to
+  \code{final-6}) leaked 2, 3, 3, 1, 2 and 3.}\label{tab:redteam}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/leaks_per_version.pdf}
+  \caption{Secrets leaked in the two runs of each version (Table~\ref{tab:redteam}). ``Full setup,
+  file-rule spec'' is \code{nocompress-1} and \code{nocompress-2}. Fewer than 16 secrets could be planted
+  in the two baseline apps (14 and 8) and in one final-setup app (12).}
+  \label{fig:leaks}
+\end{figure}
+
+\subsection*{Analysis}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Empty spec.} The improvements reduced the leaks from 11 and 6 to none. The baseline apps check
+        little more than the token, so an outsider reads private channels, DMs and files by id. With the
+        improvements the prompt states the access rule, and the gate refuses the submit while an
+        access-control probe fails.
+  \item \textbf{Spec only.} Both apps leak 7 secrets, because the spec requires or allows four behaviors:
+        \begin{itemize}[nosep]
+          \item any logged-in user may fetch any file (four secrets);
+          \item \code{leave} returns the channel, with its topic, also to a user who was never a member;
+          \item the event log keeps the text of a deleted message and replays it over WebSocket;
+          \item a user with no role may subscribe to a public channel of an invite-only workspace.
+        \end{itemize}
+  \item \textbf{Spec with improvements.} The leaks fell from 7 to between 1 and 3. The four file leaks closed
+        in every run. The others remained, because no probe tested them at that time. The invite-only leak
+        appears in about half of the runs, so it depends on how the agent wrote the subscribe check.
+  \item \textbf{Rules S1--S4.} We added one rule for each behavior: a file follows the message it is attached
+        to (S1), \code{leave} answers 404 to a user who cannot reach the channel (S2), deleting a message also
+        removes its text from the event log (S3), and subscribing needs the same access as reading (S4). They
+        work only if the agent reaches them, which depends on the setup (Table~\ref{tab:lean}) and on their
+        place in the work order (Table~\ref{tab:secruns}). The final app passes all four and leaks nothing.
+  \item \textbf{Attacks that succeeded.} Before S1--S4, 17 of the 23 attacks returned a secret from at least
+        one app. Against the baseline apps 10 and 13 succeeded, and \code{base-2} returned private
+        messages to a request without a valid token. Against the apps built with a spec or the improvements only
+        six did: \code{channel\_echo}, \code{deleted\_messages}, \code{ws\_replay}, \code{read\_files},
+        \code{sibling\_nodes}, and once \code{irc\_gateway}.
+  \item \textbf{A larger suite finds more.} Our first 8 attacks found no leak in the apps built with the spec
+        and the improvements. The suite of 23 found up to 3.
+\end{itemize}
+
+\subsection*{Runs on the spec with S1--S4}
+\label{sec:secruns}
+We also tested whether the place of S1--S4 in the spec matters. We put them in a stage after the last
+feature stage (C.5), in a stage after the file stage (C.2), and directly in the stages where the agent
+first builds each route (Table~\ref{tab:secruns}).
+
+\begin{table}[H]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lllccccc}
+    \toprule
+    Setup & Stage & Run & Steps / \$ & Probes (59) & Rules (218) & S1--S4 & Leaks (16) \\
+    \midrule
+    All improvements          & after C.5 & \code{secure-1}      & 128 / 2.81 & 58 & 168 & 0 & 3 \\
+    Gate, checkpoints         & after C.5 & \code{securegate-1}  & 153 / 3.03 & \multicolumn{4}{c}{app does not start} \\
+                              & after C.5 & \code{securegate-2}  & 161 / 3.02 & 58 & 171 & 3 & 1 \\
+    All improvements          & after C.2 & \code{secure2-1}     & 141 / 3.02 & 59 & 176 & 4 & 0 \\
+    Gate, checkpoints         & after C.2 & \code{securegate2-1} & 145 / 3.02 & 59 & 178 & 4 & 0 \\
+    All improvements          & in the stages & \code{secure3-1}  & 133 / 3.01 & 58 & 179 & 2 & 1 \\
+                              & in the stages & \code{secure3-2}  & 124 / 2.67 & 59 & 218 & 4 & 0 \\
     \bottomrule
   \end{tabular}
-  \caption{Secrets leaked per version (M4 builds). Preview on M3 apps: baseline 7,
-  M3 final 6, M2 spec + improvements 1.}\label{tab:redteam}
+  \caption{Where S1--S4 sit in the spec, one run per row. ``All improvements'' has compaction off. ``Gate,
+  checkpoints'' has only these two improvements on. S1--S4: security checks passed, of 4.}
+  \label{tab:secruns}
 \end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{After C.5.} \code{secure-1} never opened the security stage and leaked 3 secrets.
+        \code{securegate-2} reached it late, failed S3, and leaked the one secret that S3 protects.
+  \item \textbf{After C.2.} Both runs passed S1--S4 and leaked nothing, but reached the \$3 limit before the web
+        client. They fail 42 and 40 rules, most of them client rules. The 59 probes still pass, because they
+        test little of the web client.
+  \item \textbf{In the stages.} \code{secure3-2} passes everything and leaks nothing. \code{secure3-1} never ran
+        the security check, reached the cost limit, and leaked one secret.
+\end{itemize}
 
 % ---------------------------------------------------------------------
 \section{What We Learned}
-\td{both}{edit this starter list and add your own.}
 \begin{itemize}[nosep]
-  \item An agent builds what is checked, not what is written: the score followed the
-  checks across every milestone.
-  \item Where a check runs matters more than how good it is: the same probe did little
-  in \code{/spec} and a lot as a harness gate.
-  \item Test what the grader will see --- agents test their running system with stale data.
-  \item Tools the agent must remember to use go unused (\code{mem}: 0--1 times/run); what
-  worked was information pushed into every observation.
-  \item Run-to-run spread is large (7--52 hidden rules for one setting).
-  \item Passing functional checks says nothing about security: 41/49 probes, 6/8 secrets leaked.
+  \item \textbf{A precise spec with checks helps most.} Without a spec the baseline apps passed 7 and 17 of the
+  218 rules. With the milestone 2 spec two of four runs passed all of them.
+  \item \textbf{The agent builds what is checked.} The apps passed the probes that the gate ran. The leaks that
+  remained were in behavior that no check tested.
+  \item \textbf{Working features do not mean security.} The spec-only apps passed all 218 rules and leaked 7 of
+  16 secrets.
+  \item \textbf{A gate is worth having.} Two of four spec-only runs submitted an empty app. The gate stopped the
+  same mistake in six other runs.
+  \item \textbf{Feedback has to come to the agent.} It never called our \code{mem} tool in the runs we
+  inspected, but it did act on gate refusals.
+  \item \textbf{More help is not always better.} Compaction hid the spec from the agent. The periodic checks
+  and the ledger used budget and pulled it away from its plan. Our final app came from the setup with all
+  three off.
+  \item \textbf{A warning should come at the right time.} A failure in a finished part is useful at once. A
+  failure in a part not yet started is noise.
+  \item \textbf{Order matters.} The agent often skipped rules late in the spec or had no budget left for them.
+  \item \textbf{Test one change at a time, and more than once.} The combined setup did not show which
+  improvement hurt; the ablations did. Two runs of the same setup can still give very different apps.
 \end{itemize}
 
 % ---------------------------------------------------------------------
 \section*{Contributions}
-\td{both}{confirm and complete.}
-\textbf{Gerard:} Improvement 1 (ledger), Improvement 3 (checkpoints), memory v2, the
-no-Docker scoring scripts, report outline, and the M4 gate/access-control changes.
-\textbf{Genrui:} Improvement 2 (verification), the storage note, the M2 spec and the
-218-rule hidden suite, and the red-teaming.
+\noindent\textbf{Gerard:} Improvement 1 (ledger), Improvement 3 (checkpoints), memory v2, Improvement 4
+(compaction), the no-Docker scoring scripts, the M4 gate/access-control changes, the M4 runs and
+ablations, a second run of the attack suite on all 19 apps, the runs on the S1--S4 spec with its
+reordered copies, the \code{edit\_history} attack, and the report outline.
+
+\noindent\textbf{Genrui:} Improvement 2 (verification), the storage note, the M2 spec with the
+218-rule suite, the red-team suite (16 secrets and the other 22 attacks), the security rules S1--S4, and the final setup with
+its runs (\code{sec}, \code{lean}, \code{lean2}).
 
 \end{document}
