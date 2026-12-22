@@ -273,9 +273,11 @@ about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/rules_per_run}
-  \caption{Rules passed, one dot per run that had Genrui's spec. ``Spec only'' has no improvements (two
-  more runs of it built nothing). ``First compaction'' is \code{final-1} to \code{final-4} and the two
-  milestone 2 + improvements runs. The next three are the full setup; the last is \code{lean2-1} and \code{lean2-2}. The label above each group is its range.}
+  \caption{Rules passed, one dot per run that had Genrui's spec; the label above each group is its range.
+  ``Spec only'' has no improvements (two more runs of it built nothing). ``First compaction'' is
+  \code{final-1} to \code{final-4} and the two milestone 2 + improvements runs. ``Final switches, old check
+  messages'' is \code{lean2-1} to \code{lean2-4}, and the final setup is \code{robust-1} to
+  \code{robust-4}.}
   \label{fig:rules}
 \end{figure}
 
@@ -329,9 +331,10 @@ passed all 218. Without memory the count was 181, so one run shows no clear effe
 environment, \code{start.sh}, then the probes, the rules and the attacks. When a probe score was lower than
 the harness had measured at the end of the run, we scored the app again and report the repeat
 (\code{m2plus-1}, \code{baseplus-2}, \code{sec-2}). Genrui and Gerard measured the leaks separately and
-agree on all 13 reports that both produced. Both also scored the first six apps of Table~\ref{tab:lean} (the later runs were scored by Genrui only): security
-checks and leaks agree, and the rule counts agree for four apps and differ by one for \code{lean-1} and
-\code{lean-2}. With one or two runs per setting we cannot separate settings that differ by a few rules.
+agree on all 13 reports that both produced. Both also scored the first six apps of Table~\ref{tab:lean} and the four final-setup apps
+(\code{robust-1} to \code{robust-4}): security checks and leaks agree, and the rule counts agree except for
+a difference of one in \code{lean-1} and \code{lean-2}. \code{lean2-3}, \code{lean2-4} and the two
+\code{fix} apps were scored by Genrui only. With one or two runs per setting we cannot separate settings that differ by a few rules.
 
 % ---------------------------------------------------------------------
 \section{Milestone 3 Improvements Based on Presentation Feedback}
@@ -751,10 +754,9 @@ Claude, was used to measure the first runs and is replaced by this one.
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\linewidth]{figures/leaks_per_version.pdf}
-  \caption{Secrets leaked in the two runs of each version (Table~\ref{tab:redteam}). ``Full setup,
-  file-rule spec'' is \code{nocompress-1} and \code{nocompress-2}. Fewer than 16 secrets could be planted
-  in the two baseline apps (14 and 8) and in \code{lean2-1} (12). ``Final setup'' in this figure is
-  \code{lean2-1} and \code{lean2-2}.}
+  \caption{Secrets leaked in the runs of each version, two per version and four for the final setup
+  (Table~\ref{tab:redteam}). ``Full setup, file-rule spec'' is \code{nocompress-1} and \code{nocompress-2}.
+  Only 14 and 8 of the 16 secrets could be planted in the two baseline apps.}
   \label{fig:leaks}
 \end{figure}
 
@@ -852,14 +854,41 @@ first builds each route (Table~\ref{tab:secruns}).
 \end{itemize}
 
 % ---------------------------------------------------------------------
+\clearpage
 \section*{Contributions}
-\noindent\textbf{Gerard:} Improvement 1 (ledger), Improvement 3 (checkpoints), memory v2, Improvement 4
-(compaction), the no-Docker scoring scripts, the M4 gate/access-control changes, the M4 runs and
-ablations, a second run of the attack suite on all 19 apps, the runs on the S1--S4 spec with its
-reordered copies, the \code{edit\_history} attack, and the report outline.
+{\small
+\noindent\textbf{Gerard.}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{Improvements:} Improvement 1 (ledger) and its milestone 4 version; Improvement 3 (checkpoints
+  with rollback); Improvement 4 (compaction, both versions); and the milestone 4 version of Improvement 2:
+  the gate without a cap on refusals, the periodic checks, the last check when the budget ends, the
+  spec-check rule, and the 10 access-control probes.
+  \item \emph{Spec:} the file-rule spec (the milestone 2 spec with the stricter file rule and its two
+  rewritten checks), and the two copies of the security spec that place S1--S4 after the file stage and in
+  the stages.
+  \item \emph{Red teaming:} the first attack suite (8 secrets, 8 attacks) and its runs on the milestone 3
+  apps, which led to the access-control probes and the file rule; the \code{edit\_history} attack; a
+  separate run of the 23 attacks on every app that starts, with the script that scores them; and the
+  runs that test where S1--S4 sit in the spec (Table~\ref{tab:secruns}).
+  \item \emph{Runs and report:} the milestone 4 runs and ablations on Bedrock, the scoring scripts, the
+  second scoring of the final-setup apps, the two charts, and the report outline.
+\end{itemize}
 
-\noindent\textbf{Genrui:} Improvement 2 (verification), the storage note, the M2 spec with the
-218-rule suite, the red-team suite (16 secrets and the other 22 attacks), the security rules S1--S4, and the final setup with
-its runs (\code{sec}, \code{lean}, \code{lean2}, \code{fix}, \code{robust}).
+\noindent\textbf{Genrui.}
+\begin{itemize}[nosep,leftmargin=*]
+  \item \emph{Improvements:} Improvement 2 (verification in the loop: the submit gate and its probes) and the
+  storage note in milestone 3; and the final setup of milestone 4: finding in the logs that the periodic
+  checks and the ledger used budget and drew the agent off the spec's work order, the settings without
+  them, the sentence added to the gate's report, and the three extended access-control probes.
+  \item \emph{Spec:} the milestone 2 spec with its 218-rule suite, which every run with a spec is built on and
+  scored with; the security rules S1--S4 as a stage with their check; the next-step pointers; and the
+  clearer check messages of the final spec (Table~\ref{tab:msgs}).
+  \item \emph{Red teaming:} the red-team suite (\code{populate.sh} with the 16 secrets, 22 of the 23 attacks,
+  the runner), its runs on the apps in the course container, and the analysis of the four behaviors behind
+  the leaks.
+  \item \emph{Runs and report:} the fourteen runs behind the final setup (\code{sec}, \code{lean},
+  \code{lean2}, \code{fix}, \code{robust}), which include the final app, and the analysis of their logs.
+\end{itemize}
+}
 
 \end{document}
