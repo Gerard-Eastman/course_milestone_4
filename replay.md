@@ -6,21 +6,25 @@
 How staff replay your final setup ("All improvements") from an empty `/app` and run the hidden
 tests. Keep every change inside the repo.
 
-The committed state of this repo **is** the final setup: the switches of improvements 1 to 3 (with their
-milestone 4 changes) are on in the agent's yaml, context compaction (improvement 4) is off, and
+The committed state of this repo **is** the final setup: the submit gate and the checkpoints
+(improvements 2 and 3, with their milestone 4 changes) are on in the agent's yaml. The ledger
+(improvement 1), the periodic harness checks and context compaction (improvement 4) are off, because
+in our runs they used budget or pulled the agent away from the spec's work order.
 `milestone-4-specs/` holds the final spec. Nothing has to be installed or edited.
 
-Our final "All improvements" run is `nocompress-1`: job folder
-`tasks/slack-clone-course/jobs/2026-12-21__15-17-09/`, app in its `artifacts/app/`, the spec it got in
-`spec-copies/nocompress-1/`. `nocompress-2` (`2026-12-21__16-45-41`) is the second run of the same setup.
+Our final "All improvements" run is `lean2-2`: job folder
+`tasks/slack-clone-course/jobs/2026-12-21__21-09-55/`, app in its `artifacts/app/`, the spec it got in
+`spec-copies/lean2-2/`. It passes 218 of 218 spec rules, 59 of 59 probes and S1-S4, and leaks 0 of 16
+secrets, for $2.70. `lean2-1` (`2026-12-21__21-09-34`) is the second run of the same setup: 208 rules,
+56 probes, 2 of 4 security rules; its file upload is broken. Expect this spread between replays.
 `scoring/results-m4/runs.csv` lists every run with its setting, job folder and scores.
 
 - **Files changed or added:**
   - `mini-swe-agent/src/minisweagent/memory/` (Improvement 1: requirement ledger; milestone 4: the harness
-    updates it from every harness check)
+    updates it from every harness check. Switched off in the final setup: `enable_memory: false`)
   - `mini-swe-agent/src/minisweagent/verify/` (Improvement 2: submit gate and probes; milestone 4: no fixed
-    number of refusals, a harness check of the running cluster every 6 minutes and after every tenth of the
-    cost budget, a last check when the cost or time limit ends the run, 10 access-control probes; and, when
+    number of refusals, an optional harness check of the running cluster every few minutes
+    (off in the final setup: `check_every_minutes: 0`), a last check when the cost or time limit ends the run, 10 access-control probes; and, when
     every probe passes at a submit, the gate runs the final checks in `/spec` itself (`verify/speccheck.py`)
     and does not accept the submit while they fail and time and budget remain)
   - `mini-swe-agent/src/minisweagent/checkpoint/` (Improvement 3: checkpoints; milestone 4: on a drop in
@@ -41,8 +45,8 @@ Our final "All improvements" run is `nocompress-1`: job folder
     and the prices in the yaml; before this the cost read $0.00 on Bedrock and the $3 limit never applied.
     Nothing changes on OpenAI.)
   - `tasks/slack-clone-course/course-staff-files/final_task/environment/milestone-specs/milestone-4-specs/`
-    (the final spec: Genrui's milestone 2 spec with the file-access rule tightened; source in
-    `m2-specs/gz2430-m4/`)
+    (the final spec: Genrui's milestone 2 spec with the file-access rule tightened, the access rules S1-S4,
+    and a pointer to the next step at the end of each stage file; source in `m2-specs/gz2430-m4-sec/`)
   - `mini-swe-agent/tests/{memory,verify,checkpoint,compress}/` (unit tests), `scoring/` (run and scoring
     scripts), `red-team/`, `final_report/`, `spec-copies/`
 
@@ -63,6 +67,6 @@ Our final "All improvements" run is `nocompress-1`: job folder
   ```
 
   The built app is in `tasks/slack-clone-course/jobs/<timestamp>/<trial>/artifacts/app/`.
-  The improvements need nothing from the person running: the agent's harness runs the checks, keeps the
-  ledger and saves the checkpoints by itself. With an AWS Bedrock key instead of an
+  The improvements need nothing from the person running: the agent's harness runs the checks
+  and saves the checkpoints by itself. With an AWS Bedrock key instead of an
   OpenAI key, the last line is `./run_student_bedrock.sh 4`; the setup is the same.

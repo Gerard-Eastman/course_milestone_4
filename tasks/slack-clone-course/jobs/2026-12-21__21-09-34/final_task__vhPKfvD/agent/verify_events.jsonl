@@ -1,0 +1,22 @@
+{"event": "alarm", "step": 8, "elapsed": 66, "cost": 0.033, "n_pass": 4, "n_fail": 2, "n_skip": 10, "regressions": []}
+{"event": "alarm", "step": 15, "elapsed": 115, "cost": 0.0735, "n_pass": 9, "n_fail": 3, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 21, "elapsed": 160, "cost": 0.1192, "n_pass": 10, "n_fail": 2, "n_skip": 4, "regressions": []}
+{"event": "alarm", "step": 26, "elapsed": 209, "cost": 0.1686, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 32, "elapsed": 278, "cost": 0.2363, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 37, "elapsed": 328, "cost": 0.2985, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 45, "elapsed": 374, "cost": 0.4116, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 53, "elapsed": 425, "cost": 0.5403, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 60, "elapsed": 481, "cost": 0.6668, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 67, "elapsed": 534, "cost": 0.8057, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 74, "elapsed": 580, "cost": 0.953, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 81, "elapsed": 632, "cost": 1.1121, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 91, "elapsed": 682, "cost": 1.3588, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 100, "elapsed": 727, "cost": 1.5968, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 106, "elapsed": 773, "cost": 1.763, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 112, "elapsed": 823, "cost": 1.9385, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "audit", "step": 113, "elapsed": 837, "cost": 1.968, "running": true, "n_pass": 54, "n_fail": 3, "n_skip": 0, "fails": ["irc.bridge", "ui.testids", "ui.button_roles"]}
+{"event": "alarm", "step": 116, "elapsed": 869, "cost": 2.0651, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 124, "elapsed": 955, "cost": 2.341, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 130, "elapsed": 1007, "cost": 2.5549, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "gate", "step": 136, "elapsed": 1066, "cost": 2.7706, "gate": 1, "spec": null, "fingerprint": "997486e6da021d29", "seconds": 18.1, "n_pass": 56, "n_fail": 3, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 11205, "best_before": -1, "refused": false, "fails": ["files", "irc.bridge", "acl.files"]}
+{"event": "submit_accepted", "step": 136, "elapsed": 1066, "cost": 2.7706, "how": "checked: 56 passed, 3 failed", "refusals": 0}

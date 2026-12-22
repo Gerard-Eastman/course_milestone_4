@@ -8,7 +8,7 @@
 #   Baseline + improvements     run_setting.sh improved empty
 #   Milestone 2 only            run_setting.sh baseline gz2430
 #   Milestone 2 + improvements  run_setting.sh improved gz2430-m4
-#   All improvements (final)    run_setting.sh improved gz2430-m4      (the committed state of the repo)
+#   All improvements (final)    run_setting.sh final gz2430-m4-sec     (the committed state of the repo)
 # It sets the yaml switches, fills milestone-4-specs/ with the spec, keeps a copy of what the agent gets in
 # spec-copies/<label>/, and starts ./run_student_openai.sh 4. The run reads the yaml and the spec when it starts,
 # so wait until a run's agent is working (about 5 minutes) before starting a run of a DIFFERENT setting; runs of
