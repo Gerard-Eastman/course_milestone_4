@@ -52,3 +52,5 @@ Start only when check_roles_4.sh shows 0 failed. R1-R11 and M0 in /spec/foundati
   GET (search too), POST read, leave, archive, unarchive. 423 comes before 403 (R5): an outsider's write -> 423 (private too).
 
 Check: bash /spec/channels/checks/check_channels_1.sh
+
+Next step, after this check shows 0 failed: B.2 messages, paging, edits, reactions, `cat /spec/channels/channels-2.md`. Do not skip it, whatever a harness message lists.

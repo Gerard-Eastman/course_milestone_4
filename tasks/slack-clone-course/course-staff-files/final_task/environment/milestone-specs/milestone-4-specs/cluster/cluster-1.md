@@ -27,3 +27,5 @@ Start only when all three nodes answer `/api/health` and the WebSocket check you
 The check kills node 0, then node 1, then node 2 (only the PID that owns the port, found with `ss -ltnp`), waits for each to come back, and stops at the first node with a FAIL. It leaves the cluster healthy.
 
 Check: bash /spec/cluster/checks/check_cluster_1.sh
+
+Next step, after this check shows 0 failed: D.2 Redis notifier, a killed Redis, `cat /spec/cluster/cluster-2.md`. Do not skip it, whatever a harness message lists.

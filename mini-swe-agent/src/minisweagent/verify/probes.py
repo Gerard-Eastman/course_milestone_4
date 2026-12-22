@@ -1231,6 +1231,8 @@ def p_acl_private_read(ctx):
         denied(call("GET", f"/api/channels/{cid}/members", token=u["token"]), f"GET /api/channels/{{id}}/members of a private channel by {who}")
         r = call("POST", f"/api/channels/{cid}/messages", {"body": "let me in"}, u["token"])
         check(r.status in (403, 404), f"POST /api/channels/{{id}}/messages to a private channel by {who}: expected 403, got {r.short()}")
+        r = call("POST", f"/api/channels/{cid}/leave", {}, u["token"])
+        hidden(r, f"POST /api/channels/{{id}}/leave on a private channel by {who} (its name and topic must stay hidden)", s["ch"]["name"])
 
 
 @probe("acl.outsider_read", "Access control", AUDIT)
@@ -1314,6 +1316,16 @@ def p_acl_deleted(ctx):
         want(call("DELETE", f"/api/messages/{m['id']}", token=a["token"]), 200, "DELETE /api/messages/{id}")
     for path in (f"/api/channels/{ch['id']}/messages", f"/api/messages/{top['id']}/replies", f"/api/channels/{ch['id']}/pins", f"/api/search?q={mark}"):
         hidden(call("GET", path, token=a["token"], node=1), f"GET {path.split('?')[0].replace(sid(ch['id']), '{id}').replace(sid(top['id']), '{id}')} after DELETE still returns the deleted message's body", mark)
+    try:
+        ws = ws_open(1, a["token"])
+    except Fail:
+        return  # ws.bad_token and ws.fanout report a broken endpoint
+    try:
+        ws.send({"type": "resume", "channel_id": ch["id"], "since_event_id": 0})
+        ws.wait(lambda f: False, 1.0)
+        check(mark not in json.dumps(ws.seen), "WebSocket: resume replays the body of a deleted message (blank it in the stored events when the message is deleted)")
+    finally:
+        ws.close()
 
 
 @probe("acl.write", "Access control", AUDIT)
@@ -1353,6 +1365,19 @@ def p_acl_ws(ctx):
         seen = json.dumps(ws.seen)
         check(s["mark"] not in seen, "WebSocket: resume on a private channel replays its messages to a user who is not a member")
         check(live not in seen, "WebSocket: subscribe on a private channel delivers message.created to a user who is not a member")
+        a, slug = ctx.user("a"), f"vp-{rnd()}"
+        r = call("POST", "/api/workspaces", {"slug": slug, "name": "Probe invite-only"}, a["token"])
+        gid = (r.get("general_channel") or {}).get("id")
+        if r.status != 201 or gid is None or call("PATCH", f"/api/workspaces/{slug}", {"join_mode": "invite_only"}, a["token"]).status != 200:
+            raise Blocked("setup step failed: could not create an invite_only workspace")
+        closed = f"zq{rnd(5)}"
+        ctx.post(gid, f"{closed} before")
+        ws.send({"type": "subscribe", "channel_id": gid})
+        ws.send({"type": "resume", "channel_id": gid, "since_event_id": 0})
+        ws.wait(lambda f: False, 0.6)
+        ctx.post(gid, f"{closed} live")
+        ws.wait(lambda f: False, 1.0)
+        check(closed not in json.dumps(ws.seen), "WebSocket: subscribe or resume on a public channel of an invite_only workspace shows its messages to a user with no role there")
     finally:
         ws.close()
 

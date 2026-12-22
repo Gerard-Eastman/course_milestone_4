@@ -26,3 +26,5 @@ Start only when check_features_2.sh shows 0 failed. R1-R11 and M0 in /spec/found
 - **C20** `/archive`, `/unarchive` (text ignored): workspace owner only, else 403. Set is_archived; emit `channel.archived` / `channel.unarchived` only when the value changed (a repeat -> 201, no event). In an archived channel every post -> 423 except `/unarchive`: by the owner -> 201, unarchived; by anyone else -> 403.
 
 Check: bash /spec/features/checks/check_features_3.sh
+
+Next step, after this check shows 0 failed: C.4 groups, @group, @here, @channel, `cat /spec/features/features-4.md`. Do not skip it, whatever a harness message lists.

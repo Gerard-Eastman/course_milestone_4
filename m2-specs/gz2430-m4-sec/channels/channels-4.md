@@ -53,3 +53,5 @@ Start only when check_channels_3.sh shows 0 failed. R1-R11 and M0 in /spec/found
   send `{"type":"resume.gap","channel_id":C,"earliest_event_id":E}`, then events E..head, resumed, live events.
 
 Check: bash /spec/channels/checks/check_channels_4.sh
+
+Next step, after this check shows 0 failed: C.1 reactions, DMs, `cat /spec/features/features-1.md`. Do not skip it, whatever a harness message lists.

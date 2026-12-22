@@ -1,5 +1,5 @@
 #!/bin/bash
-# set_setting.sh baseline|final|improved|no-compress|no-memory|gate2|m3-final|imp1|imp2|imp3|imp4
+# set_setting.sh baseline|final|improved|no-compress|no-memory|gate2|lean|lean2|m3-final|imp1|imp2|imp3|imp4
 # Sets the switches in the Luna yaml for one experiment setting, then prints them.
 #   baseline  every switch off (Baseline and "Milestone 2 only": the spec folder decides which)
 #   final     the final setup (the committed yaml, "All improvements"): milestone 3's three improvements with their
@@ -14,6 +14,9 @@
 #   no-memory    the final setup without improvement 1 (to measure what the memory adds; the memory's milestone 4
 #                version is fed by the harness checks, so it cannot run without the gate)
 #   gate2        the milestone 4 gate and checkpoints alone (improvements 2 and 3; no memory, no compaction)
+#   lean         final without the periodic harness checks and the ledger updates they drive (both pulled the agent
+#                away from the spec's work order)
+#   lean2        lean without the ledger: nothing updates it there, so it only repeats "0/76 done" and uses budget
 # The spec is separate: link tasks/slack-clone-course/spec to the folder the run should get.
 set -euo pipefail
 Y="$(cd "$(dirname "$0")/.." && pwd)/tasks/slack-clone-course/course-staff-files/final_task/agent_llm_config/mswea-openai-gpt-5.6-luna-no-reasoning.yaml"
@@ -26,10 +29,12 @@ case "${1:-}" in
   imp4)        V='"off"';     M=false; C=false; A=false; P=false; S=false; E=0; R=false; X=true  ;;
   m3-final)    V='"enforce"'; M=true;  C=true;  A=false; P=false; S=false; E=0; R=false; X=false ;;
   final|no-compress) V='"enforce"'; M=true;  C=true;  A=true;  P=true;  S=true;  E=6; R=true;  X=false ;;
+  lean)        V='"enforce"'; M=true;  C=true;  A=false; P=true;  S=true;  E=0; R=true;  X=false ;;
+  lean2)       V='"enforce"'; M=false; C=true;  A=false; P=true;  S=true;  E=0; R=true;  X=false ;;
   no-memory)   V='"enforce"'; M=false; C=true;  A=false; P=true;  S=true;  E=6; R=true;  X=true  ;;
   gate2)       V='"enforce"'; M=false; C=true;  A=false; P=true;  S=true;  E=6; R=true;  X=false ;;
   improved)    V='"enforce"'; M=true;  C=true;  A=true;  P=true;  S=true;  E=6; R=true;  X=true  ;;
-  *) echo "usage: $0 baseline|final|improved|no-compress|no-memory|gate2|m3-final|imp1|imp2|imp3|imp4" >&2; exit 1 ;;
+  *) echo "usage: $0 baseline|final|improved|no-compress|no-memory|gate2|lean|lean2|m3-final|imp1|imp2|imp3|imp4" >&2; exit 1 ;;
 esac
 sed -i.bak -E "s/^  verify_mode: .*/  verify_mode: $V/; s/^  enable_memory: .*/  enable_memory: $M/; s/^  enable_checkpoints: .*/  enable_checkpoints: $C/; s/^  memory_auto: .*/  memory_auto: $A/; s/^  gate_persist: .*/  gate_persist: $P/; s/^  security_checks: .*/  security_checks: $S/; s/^  check_every_minutes: .*/  check_every_minutes: $E/; s/^  rollback_retry: .*/  rollback_retry: $R/; s/^  compress_context: .*/  compress_context: $X/" "$Y" && rm -f "$Y.bak"
 grep -E "^  (verify_mode|enable_memory|memory_auto|enable_checkpoints|gate_persist|security_checks|check_every_minutes|rollback_retry|compress_context):" "$Y"

@@ -60,3 +60,5 @@ Start only when check_channels_1.sh shows 0 failed. R1-R11 and M0 in /spec/found
   current list (`[]` when empty); reaction.removed only if the caller had it, else 200 and no event.
 
 Check: bash /spec/channels/checks/check_channels_2.sh
+
+Next step, after this check shows 0 failed: B.3 search, pins, mentions, read state, `cat /spec/channels/channels-3.md`. Do not skip it, whatever a harness message lists.

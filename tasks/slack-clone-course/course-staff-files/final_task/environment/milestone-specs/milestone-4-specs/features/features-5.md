@@ -23,3 +23,5 @@ Start only when check_features_4.sh shows 0 failed. R1-R11 and M0 in /spec/found
 - **C33** Every 200 PATCH (also `{}`) calls emit_global() with exactly `{"type": "user.updated", "user": <UserObj after the change>}`: no channel_id, no event_id. Every open WebSocket on all 3 nodes (any user, subscribed to anything or nothing) receives it once. It never appears in a resume replay and no channel's event_id or head_event_id changes. A 400 sends nothing.
 
 Check: bash /spec/features/checks/check_features_5.sh
+
+Next step, after this check shows 0 failed: S.1 access rules for files, leave, deleted text, WebSocket, `cat /spec/security/security-1.md`. Do not skip it, whatever a harness message lists.

@@ -27,3 +27,5 @@ can_reach(channel, user) is true when can_access(channel, user) is true (B9: a c
 - **S4** `subscribe` and `resume` need can_reach(channel, user). False -> the B38 error frame with channel_id, no event of that channel (no replay, no live frame) and the socket is not subscribed to it; the socket stays open. True -> B39, B49 and B50 unchanged; a user with no role in an `open` workspace still subscribes to its public channels (B40), a member of a channel always can. Check it on every subscribe and resume frame.
 
 Check: bash /spec/security/checks/check_security_1.sh
+
+Next step, after this check shows 0 failed: D.1 a killed HTTP node, `cat /spec/cluster/cluster-1.md`. Do not skip it, whatever a harness message lists.

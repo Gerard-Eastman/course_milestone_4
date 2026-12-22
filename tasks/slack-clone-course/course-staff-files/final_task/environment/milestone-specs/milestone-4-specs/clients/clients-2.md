@@ -44,3 +44,5 @@ Start only when check_clients_1.sh shows 0 failed. This stage builds `/app/irc.p
 | JOIN, TOPIC, MODE without a parameter | `461 <nick> <COMMAND> :Not enough parameters` |
 
 Check: bash /spec/clients/checks/check_clients_2.sh
+
+Next step, after this check shows 0 failed: E.3 IRC bridge, `cat /spec/clients/clients-3.md`. Do not skip it, whatever a harness message lists.

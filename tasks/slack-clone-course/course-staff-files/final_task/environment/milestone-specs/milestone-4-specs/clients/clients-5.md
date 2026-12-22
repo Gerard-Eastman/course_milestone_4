@@ -76,3 +76,5 @@ The result at 1280x900: a dark purple sidebar on the left (workspace name, chann
 header, messages and composer in the middle, and the thread panel on the right only while a thread is open.
 
 Check: bash /spec/clients/checks/check_clients_5.sh
+
+Next step, after this check shows 0 failed: E.6 UI sign-in, workspaces, channels, `cat /spec/clients/clients-6.md`. Do not skip it, whatever a harness message lists.

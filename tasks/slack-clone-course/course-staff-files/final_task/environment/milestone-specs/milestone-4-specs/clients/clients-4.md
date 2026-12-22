@@ -104,3 +104,5 @@ error p `[workspace-settings-error]`; then 3 sections:
 - **E45** With no token only the sign-in overlay shows (auth-form, auth-submit, auth-toggle, the two inputs); `#app` stays hidden.
 
 Check: bash /spec/clients/checks/check_clients_4.sh
+
+Next step, after this check shows 0 failed: E.5 UI styles, `cat /spec/clients/clients-5.md`. Do not skip it, whatever a harness message lists.

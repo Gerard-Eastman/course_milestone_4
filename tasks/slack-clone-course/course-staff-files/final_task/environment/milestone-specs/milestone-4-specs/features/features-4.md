@@ -33,3 +33,5 @@ Start only when check_features_3.sh shows 0 failed. R1-R11 and M0 in /spec/found
 - **C29** mention_count (read state) counts messages whose stored mentions include the caller: `@bob @grp @channel` gives bob +1, not +3. A user's own messages never raise their own mention_count, whatever they mention.
 
 Check: bash /spec/features/checks/check_features_4.sh
+
+Next step, after this check shows 0 failed: C.5 profiles, user.updated, `cat /spec/features/features-5.md`. Do not skip it, whatever a harness message lists.

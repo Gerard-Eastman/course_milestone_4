@@ -28,3 +28,5 @@ Start when the messages endpoints exist (`POST/GET /api/channels/{id}/messages`)
 - **C7** Creating: a channels row with name `dm:<low>:<high>`, is_dm 1, is_private 1, topic `""`, created_by = caller, workspace_id = the smallest id of a workspace both users are members of, or 0 when they share none; both users become channel members (rows inserted directly, no member.joined; nothing emits, head stays 0). Its ChannelObj (e.g. the `channel` of POST /api/channels/{id}/join by one of the two users -> 200) shows `"is_dm": true, "is_private": true`. Both users can post (201), read history and subscribe; anyone else gets 403 on history, post and join (can_access(): only channel members may open a DM).
 
 Check: bash /spec/features/checks/check_features_1.sh
+
+Next step, after this check shows 0 failed: C.2 files, `cat /spec/features/features-2.md`. Do not skip it, whatever a harness message lists.

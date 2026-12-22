@@ -39,3 +39,5 @@ Start only when check_roles_3.sh shows 0 failed. R1-R11 and M0 in /spec/foundati
 - **A40** invite_only: after a non-member accepts an invitation, their join of #general gives 200; they are in its channel members, role member.
 
 Check: bash /spec/roles/checks/check_roles_4.sh
+
+Next step, after this check shows 0 failed: B.1 channels, detail, archive, `cat /spec/channels/channels-1.md`. Do not skip it, whatever a harness message lists.

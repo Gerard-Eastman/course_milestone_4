@@ -30,3 +30,5 @@ No new route in this stage.
 - **A30** Channel create order: 1) 401; 2) unknown slug 404; 3) caller has no role in the workspace 403 (never onboards); 4) guest 403; 5) member with is_private true 403; 6) validation 400 (B2, B3); 7) duplicate name 409; 8) 201.
 
 Check: bash /spec/roles/checks/check_roles_3.sh
+
+Next step, after this check shows 0 failed: A.4 transfer, invitations, `cat /spec/roles/roles-4.md`. Do not skip it, whatever a harness message lists.

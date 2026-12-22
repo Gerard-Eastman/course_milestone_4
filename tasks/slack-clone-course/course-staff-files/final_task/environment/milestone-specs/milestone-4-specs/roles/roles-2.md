@@ -44,3 +44,5 @@ Start only when check_roles_1.sh shows 0 failed. R1-R11 and M0 in /spec/foundati
 - **A29** Channel create (`POST /api/workspaces/{slug}/channels`; fields and validation: B1-B4): guest 403 (public and private); member 201 if is_private is omitted or false, 403 if true; owner/admin 201 for both. A successful create returns 201 `{channel}` (a ChannelObj, R11) and makes the creator a member of the new channel in the same transaction. A rejected create stores nothing (the name stays free). A guest set back to member can create public channels.
 
 Check: bash /spec/roles/checks/check_roles_2.sh
+
+Next step, after this check shows 0 failed: A.3 join and error orders, `cat /spec/roles/roles-3.md`. Do not skip it, whatever a harness message lists.

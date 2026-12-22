@@ -564,5 +564,7 @@ class VerifyingEnvironment:
         return [
             f"{head} Contract probes on the running cluster: {counts['pass']} passed, {len(fails)} failed.",
             *self._lines(fails),
+            "If /spec lists its steps in an order, parts you have not reached yet are expected to fail here: finish the current step, "
+            "go on with the next step in that order, and fix now only what belongs to a step you already finished.",
             "The same probes run on a clean /app when you submit, and a failing submit is not accepted.",
         ]

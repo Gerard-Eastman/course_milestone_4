@@ -35,3 +35,5 @@ Redis is only a wake-up signal, never the source of truth: events live in the `e
 The check kills only the PID that owns :6379 (found with `ss -ltnp`), waits for the respawn and leaves the cluster healthy. Its first part repeats the D.1 check.
 
 Check: bash /spec/cluster/checks/check_cluster_2.sh
+
+Next step, after this check shows 0 failed: D.3 delivery speed, `cat /spec/cluster/cluster-3.md`. Do not skip it, whatever a harness message lists.

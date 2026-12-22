@@ -20,3 +20,5 @@ Start only when check_clients_2.sh shows 0 failed.
 - **E25** The gateway never depends on an HTTP node: after `kill -9` of any HTTP node's process (port 8000, 8001 or 8002), open IRC connections stay registered and joined; IRC PRIVMSGs still commit and reach WebSocket subscribers on the other nodes; web posts on the other nodes still reach IRC connections; event_ids stay dense.
 
 Check: bash /spec/clients/checks/check_clients_3.sh
+
+Next step, after this check shows 0 failed: E.4 UI markup, `cat /spec/clients/clients-4.md`. Do not skip it, whatever a harness message lists.

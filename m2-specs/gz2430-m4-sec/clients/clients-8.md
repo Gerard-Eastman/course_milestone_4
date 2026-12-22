@@ -52,3 +52,5 @@ display_name, user}]}`), `PATCH /api/workspaces/{slug}/members/{user_id} {role}`
   invitation code joins and opens that workspace (workspace-header, a general entry).
 
 Check: bash /spec/clients/checks/check_clients_8.sh
+
+This is the last step. Then do Regression and Final (4 and 5 in /spec/README.md).

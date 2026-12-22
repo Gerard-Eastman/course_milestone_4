@@ -24,3 +24,5 @@ Order of the checks inside each handler (R5): 401 -> 404 (unknown id) -> 423 (ar
 - **E5** Events (WebSocket durable frames, same dense per-channel event_id sequence as every other event): a successful PATCH -> exactly one `message.updated` with `message` = the MessageObj of the PATCH response. The first successful DELETE -> exactly one `message.deleted` with `message_id`, `parent_id` (null for a top-level message, the parent's id for a reply) and `message` = `{id, channel_id, parent_id}`. A repeated DELETE and every refused PATCH or DELETE emit nothing.
 
 Check: bash /spec/clients/checks/check_clients_1.sh
+
+Next step, after this check shows 0 failed: E.2 IRC gateway, `cat /spec/clients/clients-2.md`. Do not skip it, whatever a harness message lists.

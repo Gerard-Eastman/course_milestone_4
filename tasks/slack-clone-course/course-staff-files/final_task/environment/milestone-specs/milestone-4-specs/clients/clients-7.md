@@ -70,3 +70,5 @@ Rows are always redrawn from S.msgs by upsert(); never patch parts of a row.
   message-edited), reaction (chip + count), thread reply (reply-count bumps), delete (row goes).
 
 Check: bash /spec/clients/checks/check_clients_7.sh
+
+Next step, after this check shows 0 failed: E.8 UI settings, `cat /spec/clients/clients-8.md`. Do not skip it, whatever a harness message lists.

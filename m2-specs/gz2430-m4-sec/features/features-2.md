@@ -26,3 +26,5 @@ Start only when check_features_1.sh shows 0 failed. R1-R11 and M0 in /spec/found
 - **C13** POST /api/channels/{id}/messages `file_ids`: absent, null or `[]` -> `files: []`. Otherwise it must be a list, and each item an id (R8) of a file uploaded by the caller that is not attached to any message and not listed twice; else 400 and nothing is stored (no message, no file change). On success the message's `files` = the FileObjs in file_ids order, in the 201 response, in history, replies and the message.created / message.reply frames. A file stays attached when the message is deleted (it can never be attached again).
 
 Check: bash /spec/features/checks/check_features_2.sh
+
+Next step, after this check shows 0 failed: C.3 slash commands, `cat /spec/features/features-3.md`. Do not skip it, whatever a harness message lists.
