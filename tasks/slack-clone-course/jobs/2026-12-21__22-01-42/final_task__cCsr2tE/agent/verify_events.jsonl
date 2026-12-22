@@ -1,0 +1,19 @@
+{"event": "alarm", "step": 8, "elapsed": 81, "cost": 0.0326, "n_pass": 7, "n_fail": 2, "n_skip": 7, "regressions": []}
+{"event": "alarm", "step": 15, "elapsed": 138, "cost": 0.0749, "n_pass": 9, "n_fail": 3, "n_skip": 3, "regressions": []}
+{"event": "alarm", "step": 22, "elapsed": 190, "cost": 0.1297, "n_pass": 10, "n_fail": 2, "n_skip": 3, "regressions": []}
+{"event": "alarm", "step": 27, "elapsed": 247, "cost": 0.1814, "n_pass": 14, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 35, "elapsed": 294, "cost": 0.2722, "n_pass": 14, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 44, "elapsed": 366, "cost": 0.3923, "n_pass": 14, "n_fail": 2, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 51, "elapsed": 412, "cost": 0.4996, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 57, "elapsed": 462, "cost": 0.6023, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 63, "elapsed": 508, "cost": 0.7135, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 71, "elapsed": 558, "cost": 0.8748, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 80, "elapsed": 605, "cost": 1.0694, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 84, "elapsed": 659, "cost": 1.1666, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 91, "elapsed": 704, "cost": 1.3416, "n_pass": 15, "n_fail": 1, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 101, "elapsed": 766, "cost": 1.608, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "alarm", "step": 107, "elapsed": 823, "cost": 1.7881, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "audit", "step": 112, "elapsed": 884, "cost": 1.9521, "running": true, "n_pass": 57, "n_fail": 0, "n_skip": 0, "fails": []}
+{"event": "alarm", "step": 114, "elapsed": 900, "cost": 2.0177, "n_pass": 16, "n_fail": 0, "n_skip": 0, "regressions": []}
+{"event": "gate", "step": 118, "elapsed": 986, "cost": 2.1492, "gate": 1, "spec": {"n_pass": 221, "n_fail": 0, "n_skip": 0, "checks": [{"name": "channels/checks/check_channels_4.sh", "n_pass": 69, "n_fail": 0, "n_skip": 0, "code": 0, "seconds": 2.9}, {"name": "clients/checks/check_clients_3.sh", "n_pass": 25, "n_fail": 0, "n_skip": 0, "code": 0, "seconds": 4.9}, {"name": "clients/checks/check_clients_8.sh", "n_pass": 34, "n_fail": 0, "n_skip": 0, "code": 0, "seconds": 4.6}, {"name": "features/checks/check_features_5.sh", "n_pass": 36, "n_fail": 0, "n_skip": 0, "code": 0, "seconds": 5.9}, {"name": "roles/checks/check_roles_4.sh", "n_pass": 55, "n_fail": 0, "n_skip": 0, "code": 0, "seconds": 3.3}, {"name": "security/checks/check_security_1.sh", "n_pass": 26, "n_fail": 0, "n_skip": 0, "code": 0, "seconds": 5.0}, {"name": "cluster/checks/check_cluster_3.sh", "n_pass": 13, "n_fail": 0, "n_skip": 0, "code": 0, "seconds": 5.7}], "lines": {}}, "fingerprint": "aabcbe49521713c0", "seconds": 44.3, "n_pass": 59, "n_fail": 0, "n_skip": 0, "n_error": 0, "restarted": true, "pid": 11468, "best_before": -1, "refused": false, "fails": []}
+{"event": "submit_accepted", "step": 118, "elapsed": 986, "cost": 2.1492, "how": "checked: 59 passed, 0 failed; spec checks: 221 passed, 0 failed", "refusals": 0}

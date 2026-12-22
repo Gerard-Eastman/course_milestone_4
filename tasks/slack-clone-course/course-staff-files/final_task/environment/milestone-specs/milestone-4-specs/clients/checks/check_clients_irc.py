@@ -375,6 +375,7 @@ def t_e5():
     try:
         m = post_message(tok, ch, "ev one")
         pr = expect(call("PATCH", f"/api/messages/{m['id']}", {"body": "ev one edited"}, token=tok, node=2), 200, "PATCH")
+        first, _ = durable_until(ws, lambda f: f.get("type") == "message.updated")  # before any DELETE: S3 rewrites the stored frame
         expect(call("PATCH", f"/api/messages/{m['id']}", {"body": "x"}, token=mtok), 403, "PATCH by another member")
         expect(call("PATCH", f"/api/messages/{m['id']}", {"body": " "}, token=tok), 400, "PATCH blank body")
         r = post_message(tok, ch, "ev reply", parent_id=m["id"])
@@ -386,6 +387,7 @@ def t_e5():
         expect(call("PATCH", f"/api/messages/{m['id']}", {"body": "x"}, token=tok), 409, "PATCH deleted")
         s = post_message(tok, ch, "ev sentinel")
         got, ok = durable_until(ws, lambda f: f.get("type") == "message.created" and (f.get("message") or {}).get("id") == s["id"])
+        got = first + got
     finally:
         ws_close(ws)
     need(ok, f"no message.created for the sentinel post within 3s; got {[fsum(f) for f in got]}: {ws_error()}")
@@ -394,7 +396,9 @@ def t_e5():
     need(kinds == want, f"frames {[fsum(f) for f in got]}, expected kinds {want} (one per successful change, none for refusals)")
     eids = [f.get("event_id") for f in got]
     need(eids == list(range(h + 1, h + 7)), f"event_ids {eids}, expected {list(range(h + 1, h + 7))}")
-    need(got[1].get("message") == pr.get("message"), "message.updated `message` differs from the PATCH response message")
+    a, b = got[1].get("message") or {}, pr.get("message") or {}
+    diff = {k: (a.get(k), b.get(k)) for k in set(a) | set(b) if a.get(k) != b.get(k)}
+    need(a == b, f"message.updated `message` differs from the PATCH response; key: (frame, response) = {diff}")
     d1, d2 = got[3], got[4]
     need(d1.get("message_id") == r["id"] and d1.get("parent_id") == m["id"]
          and d1.get("message") == {"id": r["id"], "channel_id": ch, "parent_id": m["id"]},
@@ -471,7 +475,7 @@ def t_e7():
         ln, sk = c.wait(lambda x: "PONG" in x, 2)
         need(ln == ":huddle PONG huddle :pre3", f"':someone PING pre3' -> {ln or sk[:2]}")
         ln, sk = c.wait(lambda x: "PONG" in x, 2)
-        need(ln == ":huddle PONG huddle :two  words: x", f"'PING :two  words: x' -> {ln or sk[:2]}")
+        need(ln == ":huddle PONG huddle :two  words: x", f"an empty line (ignore it), then 'PING :two  words: x' (2 spaces, keep both) -> {ln or sk[:2] or 'nothing'}")
     finally:
         c.close()
     tok, _ = CTX["own"]

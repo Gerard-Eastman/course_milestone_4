@@ -32,7 +32,7 @@ Plain browser JS and CSS: no framework, CDN or build step, no inline `on...=` at
 
 ## index.html, top to bottom
 
-Notation: `[x]` = `data-testid="x"`; `#x` = also `id="x"`; `.x` = class; **hidden** = the boolean `hidden` attribute; "text" =
+Notation: `[x]` = `data-testid="x"`; `#x` = also `id="x"` on that same element (no extra wrapper); `.x` = class; **hidden** = the boolean `hidden` attribute; "text" =
 visible text. Every button is `type="button"` unless marked **submit**. Every form has `autocomplete="off"`. "label L + input"
 = the input inside a label whose text is L. Error paragraphs are `p .error`, `role="alert"`, empty, **hidden**.
 

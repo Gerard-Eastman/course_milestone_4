@@ -67,8 +67,9 @@ spec. We also found that some improvements hurt. Compaction shortened the spec t
 read, and the harness's periodic checks pulled the agent away from the spec's work order. The final setup
 therefore keeps the gate and the checkpoints and switches off the ledger, the periodic checks and
 compaction. Our final app leaks 0 of 16 secrets and passes all 218 rules, all 59 probes and S1--S4 for
-\$2.70. A second run of the same setup leaked none of the 12 secrets that could be planted in it and
-passed 208 rules and 56 probes, so the result varies between runs.
+\$1.87. At first, repeated runs of this setup passed between 164 and 218 rules, because unclear check
+messages sent the agent to the wrong code. After we rewrote these messages, all four runs passed everything
+and leaked nothing.
 \end{abstract}
 
 % ---------------------------------------------------------------------
@@ -161,12 +162,13 @@ milestone 3 this shipped an earlier, better version in 7 of 14 runs.
 \subsection{Checks}
 We score every version with the same two check sets, on a fresh copy of the final \code{/app}
 (\code{scoring/}). The agent never sees the code of the probes. It sees the 218 rules only when it gets
-Genrui's spec. Three versions of that spec appear below:
+Genrui's spec. Four versions of that spec appear below:
 \begin{itemize}[nosep]
   \item the \emph{milestone 2 spec}, as submitted (\code{m2-specs/gz2430});
   \item the \emph{file-rule spec}, with a stricter rule on who may fetch a file (\code{m2-specs/gz2430-m4});
-  \item the \emph{final spec}, which adds the security rules S1--S4 as a stage after the feature stages, and
-  a pointer to the next step at the end of each stage file (\code{m2-specs/gz2430-m4-sec}).
+  \item the \emph{security spec}, which adds the security rules S1--S4 as a stage after the feature stages, and
+  a pointer to the next step at the end of each stage file (\code{m2-specs/gz2430-m4-sec});
+  \item the \emph{final spec}, with the same rules and clearer check messages (\code{m2-specs/gz2430-m4-sec3}).
 \end{itemize}
 Each app is scored with the rules of its own spec. S1--S4 are counted separately from the 218 rules.
 
@@ -218,7 +220,7 @@ Table~\ref{tab:versionperf} is the milestone 4 comparison.
 \end{table}
 
 \paragraph{Platform.} Most milestone 4 runs went through AWS Bedrock, because the OpenAI credits on
-Gerard's key were used up. The six runs in Table~\ref{tab:lean} went through OpenAI on Genrui's key, with
+Gerard's key were used up. The runs in Tables~\ref{tab:lean} and~\ref{tab:repeat} went through OpenAI on Genrui's key, with
 the same model and limits. Bedrock needed two fixes before any run counted (Table~\ref{tab:timeline}). At
 about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
 
@@ -249,14 +251,20 @@ about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
                                 & \code{nocompress-2} & 136 / 3.02 & 59 & 208 & 3 \\
     \quad S1--S4 in the stages & \code{secure3-1} & 133 / 3.01 & 58 & 179 & 1 \\
                                 & \code{secure3-2} & 124 / 2.67 & 59 & 218 & 0 \\
-    \textbf{Final setup}        & \code{lean2-1}    & 136 / 2.77 & 56 & 208 & 0$^{\dagger}$ \\
-                                & \code{lean2-2}    & 138 / 2.70 & \textbf{59} & \textbf{218} & \textbf{0} \\
+    Final switches, old check messages & \code{lean2-1} & 136 / 2.77 & 56 & 208 & 0$^{\dagger}$ \\
+                                & \code{lean2-2}    & 138 / 2.70 & 59 & 218 & 0 \\
+                                & \code{lean2-3}    & 162 / 3.03 & 50 & 164 & 0 \\
+                                & \code{lean2-4}    & 154 / 3.00 & 59 & 204 & 0 \\
+    \textbf{Final setup}        & \code{robust-1}   & 113 / 1.87 & \textbf{59} & \textbf{218} & \textbf{0} \\
+                                & \code{robust-2}   & 118 / 2.15 & 59 & 218 & 0 \\
+                                & \code{robust-3}   & 119 / 1.86 & 59 & 218 & 0 \\
+                                & \code{robust-4}   & 125 / 2.31 & 59 & 218 & 0 \\
     \bottomrule
   \end{tabular}
   \caption{Milestone 4 runs. Leaks: secrets, of 16 planted, that an outsider read with the 23 attacks of
   Section~\ref{sec:redteam}. The full-setup rows use the file-rule spec, except \code{secure3}
-  (Table~\ref{tab:secruns}). The final setup uses the final spec (Table~\ref{tab:lean}); \code{lean2-2} is
-  the final app. The first compaction shortened every old output and was also on in the two
+  (Table~\ref{tab:secruns}). The \code{lean2} runs use the security spec (Table~\ref{tab:lean}), the final setup uses
+  the final spec (Table~\ref{tab:repeat}); \code{robust-1} is the final app. The first compaction shortened every old output and was also on in the two
   ``+ improvements'' settings; ``spec reads kept'' is the second compaction. $^{\dagger}$Only 12 of 16 secrets could be
   planted, because file upload is broken in this app.}
   \label{tab:versionperf}
@@ -267,7 +275,7 @@ about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
   \includegraphics[width=0.92\linewidth]{figures/rules_per_run}
   \caption{Rules passed, one dot per run that had Genrui's spec. ``Spec only'' has no improvements (two
   more runs of it built nothing). ``First compaction'' is \code{final-1} to \code{final-4} and the two
-  milestone 2 + improvements runs. The next three are the full setup; the last is the final setup. The label above each group is its range.}
+  milestone 2 + improvements runs. The next three are the full setup; the last is \code{lean2-1} and \code{lean2-2}. The label above each group is its range.}
   \label{fig:rules}
 \end{figure}
 
@@ -283,11 +291,13 @@ about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
   \item \textbf{Spec with improvements.} The leaks fell from 7 to between 1 and 3. The first milestone 4
         version passed only 102 to 175 rules, because of compaction (Section~\ref{sec:feedback}). With
         compaction off, both runs passed 208 rules and all 59 probes.
-  \item \textbf{Final setup.} \code{lean2-2} passes all 59 probes, all 218 rules and S1--S4 and leaks
-        nothing, for \$2.70. Genrui scored it twice and Gerard once, in a separate environment, with the same
-        result. \code{lean2-1}, the same setup, passed
-        208 rules and 56 probes. Its upload code relied on a folder that the agent had created by hand, so
-        uploads fail on a clean start. A replay of the setup can give either result.
+  \item \textbf{Final switches, old check messages.} \code{lean2-2} passes everything and leaks nothing.
+        Genrui scored it twice and Gerard once, in a separate environment, with the same result. The other
+        three runs passed 164 to 208 rules. In \code{lean2-1} the upload code relied on a folder that the
+        agent had created by hand, so uploads fail on a clean start.
+  \item \textbf{Final setup.} With clearer check messages all four runs pass all 59 probes, all 218 rules
+        and S1--S4 and leak nothing. They cost \$2.05 on average, against \$2.88 before
+        (Table~\ref{tab:repeat}).
 \end{itemize}
 
 
@@ -319,7 +329,7 @@ passed all 218. Without memory the count was 181, so one run shows no clear effe
 environment, \code{start.sh}, then the probes, the rules and the attacks. When a probe score was lower than
 the harness had measured at the end of the run, we scored the app again and report the repeat
 (\code{m2plus-1}, \code{baseplus-2}, \code{sec-2}). Genrui and Gerard measured the leaks separately and
-agree on all 13 reports that both produced. Both also scored the six apps of Table~\ref{tab:lean}: security
+agree on all 13 reports that both produced. Both also scored the first six apps of Table~\ref{tab:lean} (the later runs were scored by Genrui only): security
 checks and leaks agree, and the rule counts agree for four apps and differ by one for \code{lean-1} and
 \code{lean-2}. With one or two runs per setting we cannot separate settings that differ by a few rules.
 
@@ -363,6 +373,10 @@ for each improvement; the subsections give the detail.
     old command output is shortened; the second version keeps spec text in full &
     first version: 33 to 47\% less text, 102 to 181 rules against 208 to 218 without it; second version:
     28 and 30\% less text, 173 and 216 rules against 208 and 208 & off \\
+    \addlinespace
+    5. Check messages (new) &
+    a failing check says what it sent and what was wrong &
+    164 to 218 rules in four runs before, 218 in all four runs after; \$2.88 per run before, \$2.05 after & on \\
     \bottomrule
   \end{tabularx}
   \caption{The improvements in milestone 4: what changed, what we measured, and whether the final setup
@@ -440,8 +454,10 @@ switched these improvements off in steps (Table~\ref{tab:lean}).
                                   & \code{sec-2}   & 131 / 3.03 & 59 & 203 & 0 & 3 \\
     No periodic checks or ledger updates & \code{lean-1}  & 123 / 2.67 & 58 & 195 & 4 & 0 \\
                                   & \code{lean-2}  & 131 / 3.03 & 57 & 191 & 4 & 0 \\
-    Also no ledger (final setup)  & \code{lean2-1} & 136 / 2.77 & 56 & 208 & 2 & 0$^{\dagger}$ \\
+    Also no ledger                & \code{lean2-1} & 136 / 2.77 & 56 & 208 & 2 & 0$^{\dagger}$ \\
                                   & \code{lean2-2} & 138 / 2.70 & 59 & 218 & 4 & 0 \\
+                                  & \code{lean2-3} & 162 / 3.03 & 50 & 164 & 4 & 0 \\
+                                  & \code{lean2-4} & 154 / 3.00 & 59 & 204 & 4 & 0 \\
     \bottomrule
   \end{tabular}
   \caption{Switching improvements off, on the spec with S1--S4 as a stage after C.5.
@@ -450,16 +466,62 @@ switched these improvements off in steps (Table~\ref{tab:lean}).
 \end{table}
 
 Without the periodic checks the agent built S1--S4 and leaked nothing, but had too little budget left for
-the clients. For the last two runs we switched off the ledger, added the pointer to the next step in each
+the clients. For \code{lean2} we switched off the ledger, added the pointer to the next step in each
 stage file, and added one sentence to the gate's report: parts of the spec that the agent has not reached
-yet are expected to fail. Both runs read all 25 stages. We made these three changes together, so we cannot
+yet are expected to fail. The first two runs read all 25 stages. We made these three changes together, so we cannot
 separate their effects. We also extended three access-control probes to test the leaks that S1--S4 close;
-there are still 59 probes. \code{lean-2} and both \code{lean2} runs had the extended probes; \code{lean-1}
+there are still 59 probes. \code{lean-2} and all \code{lean2} runs had the extended probes; \code{lean-1}
 leaked nothing without them.
 
 The periodic checks did not have this effect in every setup. With S1--S4 written into the stages, one of
 two runs of the full setup also passed every probe and rule and leaked nothing (\code{secure3-2},
 Table~\ref{tab:secruns}).
+
+\subsection*{Clearer check messages}
+We repeated the \code{lean2} setup twice to see how stable it is. Both runs leaked nothing, but \code{lean2-3}
+passed 164 rules and \code{lean2-4} passed 204. The logs show one cause. The agent ran the same failing
+check again and again and changed the wrong code. In \code{lean2-3} rule C23 failed 28 times, and that one
+stage cost \$1.24 of the \$3. The rules were right, but the messages did not say what the check had sent
+(Table~\ref{tab:msgs}).
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{lYY}
+    \toprule
+    Rule & What the message said & What was wrong \\
+    \midrule
+    C23 & creating a group: expected 201, got 400 & the request repeats one user id, and the spec did not say that this is allowed \\
+    C26 & a group mention returns one id too many, ``not the author'' & the extra id is a group member who is not in the channel \\
+    B54 & unread count: expected 1, got 0 & the app wrote no event when a user joined a channel \\
+    E7  & no answer to a \code{PING} & the check sends an empty line first \\
+    E60 & a click timed out & another button covers the edit button \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Check messages that sent the agent to the wrong place.}
+  \label{tab:msgs}
+\end{table}
+
+We first fixed only the text of C23 (\code{fix}), then the other messages and the matching spec sentences
+(\code{robust}). We also fixed one check, E5, that a correct app could fail because of timing. The rules
+themselves did not change: four apps get the same score with the old and the new checks.
+
+\begin{table}[H]
+  \centering\footnotesize
+  \begin{tabular}{llccccc}
+    \toprule
+    Spec & Run & Steps / \$ & Probes (59) & Rules (218) & S1--S4 & Leaks (16) \\
+    \midrule
+    C23 text fixed                 & \code{fix-1}    & 152 / 3.01 & 58 & 205 & 4 & 0 \\
+                                   & \code{fix-2}    & 155 / 3.01 & 59 & 218 & 4 & 0 \\
+    All messages (final setup)     & \code{robust-1} & 113 / 1.87 & 59 & 218 & 4 & 0 \\
+                                   & \code{robust-2} & 118 / 2.15 & 59 & 218 & 4 & 0 \\
+                                   & \code{robust-3} & 119 / 1.86 & 59 & 218 & 4 & 0 \\
+                                   & \code{robust-4} & 125 / 2.31 & 59 & 218 & 4 & 0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Runs after fixing the check messages, with the switches of \code{lean2}.}
+  \label{tab:repeat}
+\end{table}
 
 \subsection*{Problems we ran into, in order}
 Table~\ref{tab:timeline} lists what went wrong during milestone 4, how we noticed, and what we changed.
@@ -512,6 +574,10 @@ Table~\ref{tab:timeline} lists what went wrong during milestone 4, how we notice
     A run ended in the middle of an edit and its app does not start &
     \code{securegate-1}: 57 of 57 probes at step 134, cost limit at step 150 &
     the harness restores the code of the last periodic check when the last check is clearly worse \\
+    \addlinespace
+    Four runs of one setup passed 164 to 218 rules &
+    the logs showed the agent running the same failing check up to 28 times &
+    clearer check messages (Table~\ref{tab:msgs}) \\
     \bottomrule
   \end{tabularx}
   \caption{Problems found during milestone 4, in the order we met them.}
@@ -673,7 +739,8 @@ Claude, was used to measure the first runs and is replaced by this one.
     Full setup + S1--S4, stage after C.5 & 3, 3, 3 & \code{secure-1}, \code{sec-1}, \code{sec-2}: \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}, \code{FLAG\_INVONLY\_MSG}; the agent did not reach the security stage \\
     Full setup + S1--S4, stage after C.2 & 0 & \code{secure2-1} \\
     Full setup + S1--S4, in the stages & 1, 0 & \code{secure3-1}: \code{FLAG\_PUB\_DELETED}. \code{secure3-2}: none \\
-    \textbf{Final setup} & 0, 0 & \code{lean2-1} (12 of 16 planted), \code{lean2-2} (final app, all 16 planted) \\
+    Final switches, old check messages & 0, 0, 0, 0 & \code{lean2-1} (12 of 16 planted) to \code{lean2-4} \\
+    \textbf{Final setup} & 0, 0, 0, 0 & \code{robust-1} (final app) to \code{robust-4}, all 16 planted \\
     \bottomrule
   \end{tabularx}
   \caption{Secrets leaked per version, one value per run. The two baseline apps lack some features, so only
@@ -686,7 +753,8 @@ Claude, was used to measure the first runs and is replaced by this one.
   \includegraphics[width=0.92\linewidth]{figures/leaks_per_version.pdf}
   \caption{Secrets leaked in the two runs of each version (Table~\ref{tab:redteam}). ``Full setup,
   file-rule spec'' is \code{nocompress-1} and \code{nocompress-2}. Fewer than 16 secrets could be planted
-  in the two baseline apps (14 and 8) and in one final-setup app (12).}
+  in the two baseline apps (14 and 8) and in \code{lean2-1} (12). ``Final setup'' in this figure is
+  \code{lean2-1} and \code{lean2-2}.}
   \label{fig:leaks}
 \end{figure}
 
@@ -777,7 +845,10 @@ first builds each route (Table~\ref{tab:secruns}).
   failure in a part not yet started is noise.
   \item \textbf{Order matters.} The agent often skipped rules late in the spec or had no budget left for them.
   \item \textbf{Test one change at a time, and more than once.} The combined setup did not show which
-  improvement hurt; the ablations did. Two runs of the same setup can still give very different apps.
+  improvement hurt; the ablations did. Four runs of
+  the \code{lean2} setup passed 164, 204, 208 and 218 rules.
+  \item \textbf{A check must explain its failure.} The agent trusts the message and changes the code that it
+  points to. With the same rules and clearer messages, all four runs passed everything for about 30\% less money.
 \end{itemize}
 
 % ---------------------------------------------------------------------
@@ -789,6 +860,6 @@ reordered copies, the \code{edit\_history} attack, and the report outline.
 
 \noindent\textbf{Genrui:} Improvement 2 (verification), the storage note, the M2 spec with the
 218-rule suite, the red-team suite (16 secrets and the other 22 attacks), the security rules S1--S4, and the final setup with
-its runs (\code{sec}, \code{lean}, \code{lean2}).
+its runs (\code{sec}, \code{lean}, \code{lean2}, \code{fix}, \code{robust}).
 
 \end{document}

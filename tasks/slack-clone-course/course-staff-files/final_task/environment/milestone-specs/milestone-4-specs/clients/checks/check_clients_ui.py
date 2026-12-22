@@ -238,6 +238,14 @@ def fill(page, t, value):
     loc.first.fill(value)
 
 
+def why(e):
+    """One line from a browser error: what covers the element when a click is blocked, else the first line."""
+    lines = [x.strip(" -") for x in str(e).splitlines() if x.strip()] or [""]
+    cover = next((x for x in lines if "intercepts pointer events" in x), "")
+    names = re.findall(r'data-(?:testid|message-id)="([^"]+)"', cover)
+    return f"click blocked, covered by {' / '.join(names) or cover[:80]}" if cover else lines[0][:100]
+
+
 def click(page, css, what):
     loc = page.locator(css)
     if loc.count() == 0:
@@ -245,7 +253,7 @@ def click(page, css, what):
     try:
         loc.first.click(timeout=3000)
     except Exception as e:  # noqa: BLE001
-        raise Bad(f"{what}: could not click {css}: {str(e).splitlines()[0][:90]}")
+        raise Bad(f"{what}: could not click {css}: {why(e)}")
 
 
 BOOT = {}
@@ -324,7 +332,7 @@ class Flow:
             else:
                 self.blocked = f"{rid} (run --rules {rid}: {str(e)[:60]})"
         except Exception as e:  # noqa: BLE001
-            msg = f"check crashed: {type(e).__name__}: {str(e).splitlines()[0][:100] if str(e) else ''}"
+            msg = f"check crashed: {type(e).__name__}: {why(e)}"
             if on:
                 rep.fail(rid, desc, msg)
                 self.blocked = rid
@@ -426,7 +434,9 @@ def auth_flow():
         fill(page, "auth-username", st["user"])
         fill(page, "auth-password", PW)
         click(page, sel("auth-submit"), "sign-up submit")
-        need_hidden(page, sel("auth-form"), "valid sign-up must sign in at once (auth form gone)", 4)
+        if not poll(lambda: not visible(page, sel("auth-form")), 4):
+            raise Bad(f"auth-form still shown: auth-submit {text(page, sel('auth-submit'))!r}, auth-error "
+                      f"{text(page, sel('auth-error'))[:40]!r}, huddle.token {'set' if stored_token(page) else 'unset'}")
         tok = poll(lambda: stored_token(page), 2)
         if not tok:
             raise Bad("after sign-up localStorage huddle.token is empty")

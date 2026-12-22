@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huddle</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="auth-modal" data-auth-modal class="overlay">
+  <div class="card">
+    <h1 class="brand">Huddle</h1><h2 data-auth-title>Sign in</h2>
+    <form data-testid="auth-form" autocomplete="off">
+      <label>Username <input data-testid="auth-username" name="username"></label>
+      <label data-testid="auth-display-name-row" hidden>Display name (optional) <input data-testid="auth-display-name" name="display_name"></label>
+      <label>Password <input data-testid="auth-password" name="password" type="password"></label>
+      <p data-testid="auth-error" class="error" role="alert" hidden></p>
+      <button type="submit" data-testid="auth-submit" data-button-role="primary">Sign in</button>
+    </form>
+    <button type="button" class="link" data-testid="auth-toggle">New here? Create an account</button>
+  </div>
+</div>
+<div id="workspace-panel" data-workspace-panel class="overlay" hidden>
+  <div class="card">
+    <h2>Workspaces</h2><p class="muted" data-testid="workspace-empty-copy">You are not in a workspace yet. Create one or join one with an invitation code.</p>
+    <div data-testid="workspace-list"></div>
+    <button type="button" data-testid="empty-state-create-workspace" data-button-role="primary">Create a workspace</button>
+    <form data-testid="workspace-create-form" autocomplete="off">
+      <label>Workspace name <input data-testid="workspace-create-name" name="name"></label>
+      <label>URL slug (optional) <input data-testid="workspace-create-slug" name="slug"></label>
+      <p data-testid="workspace-create-error" class="error" role="alert" hidden></p>
+      <button type="submit" data-testid="workspace-create-submit" data-button-role="primary">Create workspace</button>
+    </form>
+    <form data-testid="join-workspace-form" autocomplete="off">
+      <label>Invitation code or workspace slug <input data-testid="join-workspace-input" name="code"></label>
+      <p data-testid="join-workspace-error" class="error" role="alert" hidden></p>
+      <button type="submit" data-testid="join-workspace-submit" data-button-role="primary">Join workspace</button>
+    </form>
+    <button type="button" class="link" data-testid="workspace-panel-close" hidden>Back to my workspace</button>
+  </div>
+</div>
+<div id="app" data-app-shell hidden>
+  <aside class="sidebar" data-testid="sidebar">
+    <div class="ws-head"><div class="ws-name" data-testid="workspace-header"></div><button type="button" data-testid="workspace-settings-btn" data-button-role="secondary">Settings</button></div>
+    <button type="button" class="link side-link" data-testid="switch-workspace-btn">Switch or add workspace</button>
+    <div class="side-head"><span>Channels</span><button type="button" data-testid="new-channel-btn" data-button-role="secondary">+ New</button></div>
+    <nav data-testid="channel-list"></nav>
+    <div class="side-head"><span>Direct messages</span></div><nav data-testid="dms-list"><div class="side-muted">No direct messages yet</div></nav>
+    <div class="me"><span data-testid="current-user"></span><button type="button" data-testid="logout-btn" data-button-role="danger">Log out</button></div>
+  </aside>
+  <main class="pane">
+    <header class="ch-head"><div><h2 data-testid="channel-title"></h2><div class="ch-topic" data-testid="channel-topic"></div></div><button type="button" data-testid="channel-settings-btn" data-button-role="secondary">Channel settings</button></header>
+    <div class="messages" data-testid="message-list"></div>
+    <form class="composer" data-testid="composer" autocomplete="off"><textarea data-testid="message-input" name="body" rows="2" placeholder="Write a message"></textarea><button type="submit" data-testid="send-btn" data-button-role="primary">Send</button><p data-testid="composer-error" class="error" role="alert" hidden></p></form>
+  </main>
+  <aside class="thread" data-testid="thread-panel" hidden><header class="thread-head"><h3>Thread</h3><button type="button" data-testid="close-thread" data-button-role="secondary">Close</button></header><div class="thread-parent" data-testid="thread-parent"></div><div class="thread-replies" data-testid="thread-replies"></div><form class="composer" data-testid="thread-form" autocomplete="off"><textarea data-testid="thread-input" name="body" rows="2" placeholder="Reply in thread"></textarea><button type="submit" data-testid="thread-send" data-button-role="primary">Reply</button></form></aside>
+</div>
+<div id="create-channel-modal" data-create-channel-modal class="overlay" hidden><div class="card"><h2>Create a channel</h2><form data-testid="create-channel-form" autocomplete="off"><label>Name <input data-testid="create-channel-name" name="name"></label><label class="check"><input type="checkbox" data-testid="create-channel-private" name="is_private"> Make private</label><p data-testid="create-channel-error" class="error" role="alert" hidden></p><div class="row"><button type="submit" data-testid="create-channel-submit" data-button-role="primary">Create</button><button type="button" data-testid="create-channel-cancel" data-button-role="secondary">Cancel</button></div></form></div></div>
+<div id="channel-settings-modal" data-channel-settings-modal class="overlay" hidden><div class="card"><div class="row between"><h2 data-testid="channel-settings-title"></h2><button type="button" data-testid="channel-settings-close" data-button-role="secondary">Close</button></div><form data-testid="channel-topic-form" autocomplete="off"><label>Topic <input data-testid="channel-topic-input" name="topic"></label><button type="submit" data-testid="channel-topic-submit" data-button-role="primary">Save topic</button></form><h3>Members</h3><ul class="list" data-testid="channel-members-list"></ul><form data-testid="channel-add-member-form" autocomplete="off"><label>Add a workspace member by username <input data-testid="channel-add-member-input" name="username"></label><button type="submit" data-testid="channel-add-member-submit" data-button-role="primary">Add member</button><p data-testid="channel-settings-error" class="error" role="alert" hidden></p></form><div class="row"><button type="button" data-testid="archive-channel-btn" data-button-role="danger">Archive channel</button><button type="button" data-testid="unarchive-channel-btn" data-button-role="secondary" hidden>Unarchive channel</button></div></div></div>
+<div id="workspace-settings-modal" data-workspace-settings-modal class="overlay" hidden><div class="card wide"><div class="row between"><h2>Workspace settings</h2><button type="button" data-testid="workspace-settings-close" data-button-role="secondary">Close</button></div><div class="tabs"><button type="button" class="tab" data-testid="settings-tab-members">Members</button><button type="button" class="tab" data-testid="settings-tab-invitations">Invitations</button><button type="button" class="tab" data-testid="settings-tab-general">General</button></div><p data-testid="workspace-settings-error" class="error" role="alert" hidden></p><section data-testid="settings-pane-members"><ul class="list" data-testid="members-list"></ul></section><section data-testid="settings-pane-invitations" hidden><button type="button" data-testid="create-invitation-btn" data-button-role="secondary">New invitation</button><form id="create-invitation-form" data-testid="create-invitation-form" autocomplete="off" hidden><label>Max uses <input data-testid="invitation-max-uses" name="max_uses" type="number" min="1" value="1"></label><button type="submit" data-testid="create-invitation-submit" data-button-role="primary">Create invitation</button></form><ul class="list" data-testid="invitations-list"></ul></section><section data-testid="settings-pane-general" hidden><form data-testid="workspace-general-form" autocomplete="off"><label>Workspace name <input data-testid="workspace-name-input" name="name"></label><label>Who can join <select data-testid="workspace-join-mode" name="join_mode"><option value="open">Anyone (open)</option><option value="invite_only">Invitation only</option></select></label><button type="submit" data-testid="workspace-general-submit" data-button-role="primary">Save</button></form></section></div></div>
+<div class="picker" data-testid="emoji-picker" hidden><button type="button" data-testid="emoji-option" data-emoji="👍">👍</button><button type="button" data-testid="emoji-option" data-emoji="❤️">❤️</button><button type="button" data-testid="emoji-option" data-emoji="😂">😂</button><button type="button" data-testid="emoji-option" data-emoji="🎉">🎉</button><button type="button" data-testid="emoji-option" data-emoji="😮">😮</button><button type="button" data-testid="emoji-option" data-emoji="😢">😢</button><button type="button" data-testid="emoji-option" data-emoji="🙏">🙏</button><button type="button" data-testid="emoji-option" data-emoji="🔥">🔥</button><button type="button" data-testid="emoji-option" data-emoji="👀">👀</button><button type="button" data-testid="emoji-option" data-emoji="✅">✅</button><button type="button" data-testid="emoji-option" data-emoji="🚀">🚀</button><button type="button" data-testid="emoji-option" data-emoji="💯">💯</button></div>
+<script src="/static/app.js"></script><script src="/static/msgs.js"></script><script src="/static/settings.js"></script>
+</body></html>

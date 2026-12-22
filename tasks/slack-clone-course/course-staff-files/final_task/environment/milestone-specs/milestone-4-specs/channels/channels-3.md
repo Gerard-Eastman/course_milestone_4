@@ -47,7 +47,7 @@ Start only when check_channels_2.sh shows 0 failed. R1-R11 and M0 in /spec/found
 - **B51** read_state = exactly `{channel_id, last_read_event_id, unread_count, mention_count}`, ints >= 0. Never POSTed ->
   last_read_event_id 0 (joining does not move it); a fresh channel -> `{C, 0, 0, 0}`.
 - **B52** unread_count = non-deleted messages of the channel (top-level and replies, any author, the caller too) with event_id >
-  last_read_event_id. Joins, reactions, edits, topic changes never count.
+  last_read_event_id. Joins, reactions, edits, topic changes never count. A join still takes an event_id: add_channel_member() must already emit member.joined (A18 step 7). So after X joins a fresh channel, X's three posts are events 2, 3, 4, and POST read 3 leaves 1 unread.
 - **B53** mention_count = those messages whose stored mentions include the caller (each message once; @channel counts).
 - **B54** POST read N: last_read_event_id = max(old, N), counts recomputed. N <= old (0 too) -> 200, unchanged (never 400/409). N
   > head is stored as given (no clamp). Per (user, channel).

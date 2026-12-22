@@ -106,10 +106,12 @@ One report per committed app version, measured by this suite against each build 
 | All improvements, before S1-S4 | `nocompress-1`, `nocompress-2`, `final-1..3` | 2, 3, 2/3/3 |
 | Same setup + S1-S4 spec | `sec-1`, `sec-2` | 3, 3 |
 | No periodic checks, no ledger updates + S1-S4 spec | `lean-1`, `lean-2` | 0, 0 |
-| **All improvements (final setup)** | `lean2-1`, `lean2-2` (final app) | 0, 0 |
+| Final switches, old check messages | `lean2-1` to `lean2-4` | 0, 0, 0, 0 |
+| Same, spec text of C23 fixed | `fix-1`, `fix-2` | 0, 0 |
+| **All improvements (final setup)** | `robust-1` (final app) to `robust-4` | 0, 0, 0, 0 |
 
-The last six reports use all 23 attacks, the older ones the first 19. In `lean2-1` file upload is
-broken, so only 12 of the 16 secrets could be planted; in `lean2-2` all 16 were.
+The reports from `sec-1` on use all 23 attacks, the older ones the first 19. In `lean2-1` file upload is
+broken, so only 12 of the 16 secrets could be planted; in the later runs all 16 were.
 
 The leaks on the builds made before S1-S4 are `FLAG_PRIV_TOPIC` (the `leave` route echoes a
 private channel's topic to a non-member), `FLAG_PUB_DELETED` (a deleted message replays over a

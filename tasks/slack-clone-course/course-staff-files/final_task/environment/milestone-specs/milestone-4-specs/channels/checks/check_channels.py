@@ -2156,7 +2156,7 @@ def t_B54():
         if ex(rid, f"POST read {n} -> 200 {{read_state}}", r, 200, env={"read_state"}):
             s = r.get("read_state") or {}
             eqv(rid, desc, {k: s.get(k) for k in want}, want, r.where)
-    rp(3, "partial read to e3: (last 3, unread 1, mention 1)", {"last_read_event_id": 3, "unread_count": 1, "mention_count": 1})
+    rp(3, "read 3 (e1 = member.joined, e2-e4 = 3 posts): (last 3, unread 1, mention 1)", {"last_read_event_id": 3, "unread_count": 1, "mention_count": 1})
     rp(2, "POST 2 after 3 keeps 3 (never backwards)", {"last_read_event_id": 3, "unread_count": 1, "mention_count": 1})
     rs_is(rid, "GET after the lower POST still shows 3", M_t, c, {"last_read_event_id": 3})
     rp(0, "POST 0 keeps 3", {"last_read_event_id": 3})

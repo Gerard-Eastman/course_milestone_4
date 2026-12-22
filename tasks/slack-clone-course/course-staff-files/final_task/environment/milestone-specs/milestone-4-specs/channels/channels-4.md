@@ -21,7 +21,7 @@ Start only when check_channels_3.sh shows 0 failed. R1-R11 and M0 in /spec/found
   `{"type":"subscribed","channel_id":C,"head_event_id":H}` (ints): H = event_id of C's latest durable event of any kind, 0 if none
   (same on every node). No replay: then each event of C with event_id > H arrives once, live, from any node's writes. A socket
   gets frames only of channels it subscribed to or resumed. A repeated subscribe answers subscribed with the current head but
-  keeps the socket's delivery position (set it only for a channel new to the socket).
+  leaves the socket's last-sent event_id for C unchanged (set it to H only for a channel new to the socket): tail_loop() still sends the events after it; the subscribe handler itself never sends events.
 - **B40** Any authenticated user may subscribe to or resume a public channel, even outside its workspace. A private channel needs
   channel membership, else an error frame and no events.
 - **B41** Durable frame: top-level "type", "event_id" (int >= 1), "channel_id" (int) and the kind's payload keys at the same level

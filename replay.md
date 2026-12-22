@@ -12,11 +12,14 @@ The committed state of this repo **is** the final setup: the submit gate and the
 in our runs they used budget or pulled the agent away from the spec's work order.
 `milestone-4-specs/` holds the final spec. Nothing has to be installed or edited.
 
-Our final "All improvements" run is `lean2-2`: job folder
-`tasks/slack-clone-course/jobs/2026-12-21__21-09-55/`, app in its `artifacts/app/`, the spec it got in
-`spec-copies/lean2-2/`. It passes 218 of 218 spec rules, 59 of 59 probes and S1-S4, and leaks 0 of 16
-secrets, for $2.70. `lean2-1` (`2026-12-21__21-09-34`) is the second run of the same setup: 208 rules,
-56 probes, 2 of 4 security rules; its file upload is broken. Expect this spread between replays.
+Our final "All improvements" run is `robust-1`: job folder
+`tasks/slack-clone-course/jobs/2026-12-21__22-01-22/`, app in its `artifacts/app/`, the spec it got in
+`spec-copies/robust-1/`. It passes 218 of 218 spec rules, 59 of 59 probes and S1-S4, and leaks 0 of 16
+secrets, for $1.87. `robust-2`, `robust-3` and `robust-4` are repeat runs of the same setup with the same scores
+(job folders `2026-12-21__22-01-42`, `22-02-02` and `22-19-27`; $1.86 to $2.31).
+`lean2-1` to `lean2-4` have the same switches and the spec before we made its check messages clearer
+(`m2-specs/gz2430-m4-sec`): 208, 218, 164 and 204 rules, 0 leaks. `lean2-2` (`2026-12-21__21-09-55`) was
+the final app before `robust-1`.
 `secure3-2` (`2026-12-21__20-50-39`) is a run of the earlier final setup (ledger and periodic checks on) on
 another copy of the spec (`m2-specs/gz2430-m4s3`) with the same scores as `lean2-2`; `secure3-1` is the
 other run of that setup (58 probes, 177 rules, 1 leak).
@@ -52,7 +55,8 @@ other run of that setup (58 probes, 177 rules, 1 leak).
     Nothing changes on OpenAI.)
   - `tasks/slack-clone-course/course-staff-files/final_task/environment/milestone-specs/milestone-4-specs/`
     (the final spec: Genrui's milestone 2 spec with the file-access rule tightened, the access rules S1-S4,
-    and a pointer to the next step at the end of each stage file; source in `m2-specs/gz2430-m4-sec/`)
+    a pointer to the next step at the end of each stage file, and check messages that say what the check
+    sent; source in `m2-specs/gz2430-m4-sec3/`)
   - `mini-swe-agent/tests/{memory,verify,checkpoint,compress}/` (unit tests), `scoring/` (run and scoring
     scripts), `red-team/`, `final_report/`, `spec-copies/`
 

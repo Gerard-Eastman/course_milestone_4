@@ -18,7 +18,7 @@ Start only when check_features_1.sh shows 0 failed. R1-R11 and M0 in /spec/found
 
 ## Files
 
-- **C8** Upload: read the form with aiohttp's `request.post()`; the `file` part must be an aiohttp `web.FileField` (has `.filename`, `.content_type`, `.file`). -> 201 `{file}`. FileObj has exactly these 6 keys: `id` (int), `uploader_id` (the caller), `filename` (the part's filename), `content_type` (the part's Content-Type as sent; `application/octet-stream` when the part has none), `size` (number of bytes, int), `created_at` (R7). Store the bytes in `/app/data/files/<id>` (create the folder if missing) inside the same `tx()` that inserts the row.
+- **C8** Upload: read the form with aiohttp's `request.post()`; the `file` part must be an aiohttp `web.FileField` (has `.filename`, `.content_type`, `.file`). -> 201 `{file}`. FileObj has exactly these 6 keys: `id` (int), `uploader_id` (the caller), `filename` (the part's filename), `content_type` (the part's Content-Type as sent; `application/octet-stream` when the part has none), `size` (number of bytes, int), `created_at` (R7). Store the bytes in `/app/data/files/<id>` (create the folder with `os.makedirs(..., exist_ok=True)` in the upload code, never by hand: /app is graded with an empty `data/`) inside the same `tx()` that inserts the row.
 - **C9** Size limit 10 MiB = 10485760 bytes: a larger file -> 413 `{"error": ...}`, nothing stored. 10485760 bytes or less -> 201 (a 2 MiB upload works). An empty file is allowed (size 0).
 - **C10** Not `multipart/form-data`, no `file` part, or a `file` part that is a plain form field (no filename) -> 400.
 - **C11** GET /api/files/{id} -> 200 `{file}` (the same FileObj) for any logged-in user, on every node. Unknown id -> 404.
