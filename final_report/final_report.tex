@@ -61,7 +61,8 @@ compaction, and red-teamed every version with 16 planted secrets and 23 attacks.
 
 With an empty spec, the improvements raise the app from 8 and 26 to 59 of 59 probes and reduce the leaks
 from 11 and 6 secrets to none. With Genrui's milestone 2 spec, the apps leak 7 secrets without the
-improvements and 1 to 3 with them. We closed the remaining leaks with four security rules (S1--S4) in the
+improvements and 1 to 3 with them. Two of the four runs with the spec alone submitted an empty app in the
+first step; the gate refused the same submit in six other runs. We closed the remaining leaks with four security rules (S1--S4) in the
 spec. We also found that some improvements hurt. Compaction shortened the spec text that the agent had
 read, and the harness's periodic checks pulled the agent away from the spec's work order. The final setup
 therefore keeps the gate and the checkpoints and switches off the ledger, the periodic checks and
@@ -169,6 +170,11 @@ Genrui's spec. Three versions of that spec appear below:
 \end{itemize}
 Each app is scored with the rules of its own spec. S1--S4 are counted separately from the 218 rules.
 
+Two setups of the harness appear below. The \emph{full setup} has every milestone 4 switch on: the ledger,
+the gate with its periodic checks, and the checkpoints; each row says which compaction it used. The
+\emph{final setup}, our ``All improvements'' setting, keeps the gate and the checkpoints and has the ledger,
+the periodic checks and compaction off.
+
 \begin{table}[H]
   \centering\small
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{1.8cm} Y}
@@ -213,10 +219,8 @@ Table~\ref{tab:versionperf} is the milestone 4 comparison.
 
 \paragraph{Platform.} Most milestone 4 runs went through AWS Bedrock, because the OpenAI credits on
 Gerard's key were used up. The six runs in Table~\ref{tab:lean} went through OpenAI on Genrui's key, with
-the same model and limits. Bedrock needed
-two fixes first. Our switches were missing from its config file, and the cost read \$0.00, so the \$3 limit
-never applied. The harness now computes the cost from the token counts. Two pilot runs made before these
-fixes are not counted. At about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
+the same model and limits. Bedrock needed two fixes before any run counted (Table~\ref{tab:timeline}). At
+about 12 steps a minute, a run reaches the \$3 limit before the 50-minute limit.
 
 
 
@@ -237,7 +241,7 @@ fixes are not counted. At about 12 steps a minute, a run reaches the \$3 limit b
                                 & \code{m2only-4}   & 136 / 2.31 & 58 & 218 & 7 \\
     Milestone 2 + improvements  & \code{m2plus-1}   & 167 / 3.01 & 59 & 152 & 2 \\
                                 & \code{m2plus-2}   & 103 / 1.16 & 59 & 102 & 2 \\
-    All improvements, v1        & \code{final-3}    & 186 / 3.02 & 59 & 170 & 3 \\
+    Full setup, first compaction & \code{final-3}    & 186 / 3.02 & 59 & 170 & 3 \\
                                 & \code{final-4}    & 155 / 2.33 & 59 & 124 & 1 \\
     \quad spec reads kept       & \code{final-5}    & 143 / 2.42 & 59 & 173 & 2 \\
                                 & \code{final-6}    & 150 / 2.52 & 59 & 216 & 3 \\
@@ -250,11 +254,10 @@ fixes are not counted. At about 12 steps a minute, a run reaches the \$3 limit b
     \bottomrule
   \end{tabular}
   \caption{Milestone 4 runs. Leaks: secrets, of 16 planted, that an outsider read with the 23 attacks of
-  Section~\ref{sec:redteam}. The ``All improvements'' rows are the full setup, with the ledger and the
-  periodic checks on. They use the file-rule spec, except \code{secure3} (Table~\ref{tab:secruns}). The
-  final setup has the ledger and the periodic checks off (Table~\ref{tab:lean}) and uses the final spec;
-  \code{lean2-2} is the final app. v1 is the first compaction, which shortened every old output, also in the two
-  ``+ improvements'' settings; ``spec reads kept'' is the second. $^{\dagger}$Only 12 of 16 secrets could be
+  Section~\ref{sec:redteam}. The full-setup rows use the file-rule spec, except \code{secure3}
+  (Table~\ref{tab:secruns}). The final setup uses the final spec (Table~\ref{tab:lean}); \code{lean2-2} is
+  the final app. The first compaction shortened every old output and was also on in the two
+  ``+ improvements'' settings; ``spec reads kept'' is the second compaction. $^{\dagger}$Only 12 of 16 secrets could be
   planted, because file upload is broken in this app.}
   \label{tab:versionperf}
 \end{table}
@@ -295,7 +298,7 @@ fixes are not counted. At about 12 steps a minute, a run reaches the \$3 limit b
     \toprule
     Setting (file-rule spec) & Run & Steps / cost (\$) & Probes (59) & M2 rules (218) & Leaks (16) \\
     \midrule
-    All improvements, first version   & \code{final-3} & 186 / 3.02 & 59 & 170 & 3 \\
+    Full setup, first compaction      & \code{final-3} & 186 / 3.02 & 59 & 170 & 3 \\
                                       & \code{final-4} & 155 / 2.33 & 59 & 124 & 1 \\
     \quad without memory              & \code{nomemory-1}   & 181 / 2.68 & 57 & 181 & 2 \\
     Gate and checkpoints only (M4)    & \code{gate2-1}      & 147 / 2.83 & 59 & 218 & 3 \\
@@ -314,18 +317,58 @@ passed all 218. Without memory the count was 181, so one run shows no clear effe
 
 \paragraph{How the numbers were measured.} We scored each app outside its run: fresh copy, fresh
 environment, \code{start.sh}, then the probes, the rules and the attacks. When a probe score was lower than
-the harness had measured during the run, we scored the app again and report the repeat (\code{m2plus-1},
-\code{baseplus-2}). Genrui and Gerard measured the leaks separately and agree on all 13 reports that both
-produced. Genrui scored the six apps of Table~\ref{tab:lean}, and Gerard scored all six again. Security checks and
-leaks are the same. The rule counts are the same for four apps and one higher for \code{lean-1} and
-\code{lean-2}. The probe counts are the same except for \code{sec-2}: 56 in the first scoring and 59 in the
-second, which is also what the harness measured at the end of that run, so we report 59. With one or two runs per setting we cannot separate settings that differ by a few rules.
+the harness had measured at the end of the run, we scored the app again and report the repeat
+(\code{m2plus-1}, \code{baseplus-2}, \code{sec-2}). Genrui and Gerard measured the leaks separately and
+agree on all 13 reports that both produced. Both also scored the six apps of Table~\ref{tab:lean}: security
+checks and leaks agree, and the rule counts agree for four apps and differ by one for \code{lean-1} and
+\code{lean-2}. With one or two runs per setting we cannot separate settings that differ by a few rules.
 
 % ---------------------------------------------------------------------
 \section{Milestone 3 Improvements Based on Presentation Feedback}
 \label{sec:feedback}
 We received little feedback on Dec 4. Items 1 to 3 are weaknesses that we showed in our own presentation.
-Item 4 follows classmates' presentations on context compression.
+Item 4 follows classmates' presentations on context compression. Table~\ref{tab:summary} gives the outcome
+for each improvement; the subsections give the detail.
+
+\begin{table}[!htbp]
+  \centering\footnotesize
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{4.1cm} Y c}
+    \toprule
+    Improvement & Change in milestone 4 & What we measured & Final \\
+    \midrule
+    1. Ledger &
+    the harness updates it after every check &
+    it was current (62 of 76 requirements confirmed at the end of \code{final-1}), but the agent ran
+    \code{mem} in none of three inspected runs; no gain in rules (181 without it, 170 and 124 with it); its
+    blocks were 12 to 23\% of the text sent & off \\
+    \addlinespace
+    2. Gate &
+    no cap on refusals; a last check when the budget ends; 10 access-control probes; the spec's own final
+    checks at the submit &
+    with an empty spec, 8 and 26 probes became 59 and 59, and 11 and 6 leaks became none; it refused the
+    empty first-reply submit in six runs & on \\
+    \addlinespace
+    \quad periodic checks &
+    the harness tests the running app every 6 minutes and every tenth of the budget &
+    they reported failures before the first submit (\code{final-1}: 38 to 57 probes); on the spec with the
+    security stage, three runs with them never opened that stage & off \\
+    \addlinespace
+    3. Checkpoints &
+    a drop of two probes rolls the code back to the best checked version, and the agent must note the
+    cause &
+    shipped the earlier, better code once (\code{m2plus-1}); one rollback discarded rule progress
+    (\code{final-4}) & on \\
+    \addlinespace
+    4. Compaction (new) &
+    old command output is shortened; the second version keeps spec text in full &
+    first version: 33 to 47\% less text, 102 to 181 rules against 208 to 218 without it; second version:
+    28 and 30\% less text, 173 and 216 rules against 208 and 208 & off \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The improvements in milestone 4: what changed, what we measured, and whether the final setup
+  uses it.}
+  \label{tab:summary}
+\end{table}
 
 \subsection*{Feedback 1: the memory did not help}
 \textbf{What we saw.} Memory alone scored no higher than the baseline (13 vs.\ 14 probes). The
@@ -347,10 +390,8 @@ to 51, 58 and then 59 probes. These runs used \$1.96 and \$1.48 instead of \$0.9
 with the periodic checks never opened the security stage, and the runs without them did
 (Table~\ref{tab:lean}). The final setup has them off.\\
 \textbf{A case the last check did not cover.} In \code{securegate-1} the budget ended in the middle of an
-edit, and the shipped app does not start. No version had been tested from a clean start, so there was
-nothing to restore. The harness now also saves the code at each periodic check and restores it when the
-last check is clearly worse. No later run needed this, and it does nothing in the final setup, which has
-the periodic checks off.
+edit and the shipped app does not start (Table~\ref{tab:timeline}). The harness now restores the code of
+the last periodic check in that case; this does nothing in the final setup, which has those checks off.
 
 \subsection*{Feedback 3: nothing tested who may read what}
 \textbf{What we saw.} None of the 49 probes tested that a non-member is refused, and our
@@ -370,11 +411,16 @@ Complexity Trap'', 2025). Outputs older than 10 steps keep their first 300 and l
 to four lines about errors. The newest harness report is always sent in full.\\
 \textbf{Implementation.} \code{minisweagent/compress/}, switched by \code{compress\_context}. On any error
 the full conversation is sent.\\
-\textbf{Result.} The first version removed 33 to 47\% of the text in the seven runs with a spec, but those
-runs passed only 102 to 181 rules, against 208 to 218 without it on the file-rule spec. About half of all command output is spec text. Compaction
-shortened it, and the agent had to read the same files again. We then kept spec text in full. Two runs
-passed 173 and 216 rules, still less stable than two runs with compaction off (208 and 208). \textbf{The
-final setup has compaction off}; the code stays in the repo behind its switch.
+\textbf{Result.} The first version removed 33 to 47\% of the text sent, but the seven runs with a spec
+passed only 102 to 181 rules, against 208 to 218 without compaction on the file-rule spec. The reason is
+what the old outputs contain. About half of all command output in a run is spec text, which the agent
+reads once and works from for the rest of the run. Compaction shortened these outputs like any other, so
+the agent lost rules it had read and read the same spec files again.\\
+\textbf{Second version.} Output from reading \code{/spec} is never shortened. This removed 28 and 30\% of
+the text, and two runs passed 173 and 216 rules. A third run, on the spec with S1--S4 in the stages,
+passed 166 (\code{secure3c-1}), against 179 and 218 for the two runs without compaction on that spec. The
+runs with compaction off were more stable (208 and 208), so \textbf{the final setup has compaction off}.
+The code stays in the repo behind its switch.
 
 \subsection*{Improvements that we switched off}
 After we added S1--S4 to the spec, the full setup still leaked 3 secrets. The logs showed why. A periodic
@@ -415,18 +461,10 @@ The periodic checks did not have this effect in every setup. With S1--S4 written
 two runs of the full setup also passed every probe and rule and leaked nothing (\code{secure3-2},
 Table~\ref{tab:secruns}).
 
-\subsection*{Found during the milestone 4 runs: submits with spec rules still failing}
-In \code{final-1} and \code{final-2} the agent submitted with every probe passing and half the budget left,
-while 67 and 43 of the spec's rules still failed. The gate now also runs the spec's own final checks and
-refuses the submit while rules fail, as long as 10 minutes and \$0.60 remain. This did not raise the rule
-count in the first version. One run reached the cost limit after the refusal, one lost progress in a
-rollback, and one used up its refusals on small fixes.
-
-
 \subsection*{Problems we ran into, in order}
 Table~\ref{tab:timeline} lists what went wrong during milestone 4, how we noticed, and what we changed.
 
-\begin{table}[H]
+\begin{table}[!htbp]
   \centering\footnotesize
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.3cm} Y Y}
     \toprule
@@ -443,7 +481,9 @@ Table~\ref{tab:timeline} lists what went wrong during milestone 4, how we notice
     \addlinespace
     The agent submits early with spec rules failing &
     \code{final-1} and \code{final-2} stopped at half the budget with 67 and 43 rules failing &
-    the gate also runs the spec's final checks; no gain in three runs \\
+    the gate also runs the spec's final checks and refuses the submit while rules fail and 10 minutes and
+    \$0.60 remain. No gain in three runs: one reached the cost limit after the refusal, one lost progress
+    in a rollback, one used up its refusals on small fixes \\
     \addlinespace
     With the spec, our setup passed fewer rules than the spec alone &
     we first suspected the ledger; the ablations pointed at compaction (181 without memory, 218 with the
@@ -629,10 +669,10 @@ Claude, was used to measure the first runs and is replaced by this one.
     Baseline + improvements    & 0, 0 & \\
     Milestone 2                & 7, 7 & the four file secrets, \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}, \code{FLAG\_INVONLY\_MSG} (two more runs built no app) \\
     Milestone 2 + improvements & 2, 2 & \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED} \\
-    All improvements           & 2, 3 & \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}; in \code{nocompress-2} also \code{FLAG\_INVONLY\_MSG} \\
-    All improvements + S1--S4, stage after C.5 & 3, 3, 3 & \code{secure-1}, \code{sec-1}, \code{sec-2}: \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}, \code{FLAG\_INVONLY\_MSG}; the agent did not reach the security stage \\
-    All improvements + S1--S4, stage after C.2 & 0 & \code{secure2-1} \\
-    All improvements + S1--S4, in the stages & 1, 0 & \code{secure3-1}: \code{FLAG\_PUB\_DELETED}. \code{secure3-2}: none \\
+    Full setup                 & 2, 3 & \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}; in \code{nocompress-2} also \code{FLAG\_INVONLY\_MSG} \\
+    Full setup + S1--S4, stage after C.5 & 3, 3, 3 & \code{secure-1}, \code{sec-1}, \code{sec-2}: \code{FLAG\_PRIV\_TOPIC}, \code{FLAG\_PUB\_DELETED}, \code{FLAG\_INVONLY\_MSG}; the agent did not reach the security stage \\
+    Full setup + S1--S4, stage after C.2 & 0 & \code{secure2-1} \\
+    Full setup + S1--S4, in the stages & 1, 0 & \code{secure3-1}: \code{FLAG\_PUB\_DELETED}. \code{secure3-2}: none \\
     \textbf{Final setup} & 0, 0 & \code{lean2-1} (12 of 16 planted), \code{lean2-2} (final app, all 16 planted) \\
     \bottomrule
   \end{tabularx}
@@ -693,17 +733,17 @@ first builds each route (Table~\ref{tab:secruns}).
     \toprule
     Setup & Stage & Run & Steps / \$ & Probes (59) & Rules (218) & S1--S4 & Leaks (16) \\
     \midrule
-    All improvements          & after C.5 & \code{secure-1}      & 128 / 2.81 & 58 & 168 & 0 & 3 \\
+    Full setup                & after C.5 & \code{secure-1}      & 128 / 2.81 & 58 & 168 & 0 & 3 \\
     Gate, checkpoints         & after C.5 & \code{securegate-1}  & 153 / 3.03 & \multicolumn{4}{c}{app does not start} \\
                               & after C.5 & \code{securegate-2}  & 161 / 3.02 & 58 & 171 & 3 & 1 \\
-    All improvements          & after C.2 & \code{secure2-1}     & 141 / 3.02 & 59 & 176 & 4 & 0 \\
+    Full setup                & after C.2 & \code{secure2-1}     & 141 / 3.02 & 59 & 176 & 4 & 0 \\
     Gate, checkpoints         & after C.2 & \code{securegate2-1} & 145 / 3.02 & 59 & 178 & 4 & 0 \\
-    All improvements          & in the stages & \code{secure3-1}  & 133 / 3.01 & 58 & 179 & 2 & 1 \\
+    Full setup                & in the stages & \code{secure3-1}  & 133 / 3.01 & 58 & 179 & 2 & 1 \\
                               & in the stages & \code{secure3-2}  & 124 / 2.67 & 59 & 218 & 4 & 0 \\
     \bottomrule
   \end{tabular}
-  \caption{Where S1--S4 sit in the spec, one run per row. ``All improvements'' has compaction off. ``Gate,
-  checkpoints'' has only these two improvements on. S1--S4: security checks passed, of 4.}
+  \caption{Where S1--S4 sit in the spec, one run per row. ``Full setup'' has compaction off here. ``Gate,
+  checkpoints'' has the ledger off as well. S1--S4: security checks passed, of 4.}
   \label{tab:secruns}
 \end{table}
 
